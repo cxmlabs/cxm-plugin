@@ -138,8 +138,8 @@ Do these checks for each offer, in a buy line or in code.
 1. **Compare per covered unit, not per node.** `price per unit = (hourly + upfront ÷ hours in the
    term) ÷ units that one purchase supplies`. Read the units for the size and the engine
    (`Normalization Size Factor` in the price list): one cache.r7g.large supplies 4 units as Redis
-   and 3.2 as Valkey. Read in the service documentation which usage each offer covers. A
-   Redis reservation also covers Valkey; a reservation for Valkey does not cover
+   and 3.2 on another engine. Read in the service documentation which usage each offer covers. A
+   Redis reservation also covers that other engine; a reservation for the other engine does not cover
    Redis. At an equal price per unit, prefer the wider coverage.
 2. **Compute the quantity in the units of the node ordered.** `quantity = floor(net demand in units
    ÷ units of one node of the offer ordered)`. A quantity computed for 3.2-unit nodes and ordered
