@@ -20,6 +20,13 @@ test('each credential form is replaced, and each text that is not a credential s
     [`passwd=${v()}`, v()],
     [`mysql --password ${v()}`, v()],
     [`cli --auth-token ${v()}`, v()],
+    [`aws configure set aws_session_token ${v()}`, v()],
+    [`machine h login u password ${v()}`, v()],
+    [`secretKey := "${v()}"`, v()],
+    [`Authorization: Token ${v()}`, v()],
+    [`mysql --password ab\\cdefghij${v()}`, v()],
+    [JSON.stringify({ command: `mysql --password ab\\cdefghij${v()}` }), v()],
+    [`redis://default:${v('p@')}@cache:6379`, v('p@')],
     [JSON.stringify({ command: `curl -d "{\\"password\\":\\"${v()}\\"}" x` }), v()],
     [`password=ab\\cdefghij${v()}`, v()],
     [`password=${v()}\\${v()}`, v()],
@@ -46,6 +53,7 @@ test('each credential form is replaced, and each text that is not a credential s
     'arn:aws:iam::123456789012:role/Deploy',
     '{"key": "name"}',
     'the secret value is kept private',
+    'the primary key constraint holds',
   ];
   for (const text of keep) assert.equal(redactSecrets(text), text);
 });
