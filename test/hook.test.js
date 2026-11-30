@@ -91,3 +91,24 @@ test('an interactive Claude Code session start carries the visuals instruction; 
   assert.match(VISUALS_INSTRUCTION, /dataviz/);
   assert.match(VISUALS_INSTRUCTION, /HTML/);
 });
+
+test('commitment-nudge prints once per session and stays silent for subagents, unsafe ids, empty input and non-reserved text', () => {
+  const script = join(root, 'scripts', 'commitment-nudge.sh');
+  const tmp = mkdtempSync(join(tmpdir(), 'cxm-nudge-'));
+  const run = (input) => spawnSync('sh', [script], { input, encoding: 'utf8', env: { ...process.env, TMPDIR: tmp } });
+  const code = 'resource "aws_elasticache_reserved_cache_node" "x" {}';
+  const payload = (session, extra = '', text = code) => `{"session_id":"${session}",${extra}"tool_input":{"new_string":"${text.replaceAll('"', '\\"')}"}}`;
+  const first = run(payload('s1'));
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(first.stdout.trim().split('\n').length, 1);
+  assert.equal(JSON.parse(first.stdout).hookSpecificOutput.hookEventName, 'PostToolUse');
+  const again = run(payload('s1'));
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal(again.stdout, '');
+  assert.equal(run(payload('s2', '"agent_id":"a1",')).stdout, '');
+  assert.equal(run(payload('../x')).stdout, '');
+  assert.equal(existsSync(join(tmp, '..', 'cxm-commitments-..')), false);
+  assert.equal(run('').stdout, '');
+  assert.equal(run(payload('s3', '', 'reserve(n)')).stdout, '');
+  assert.equal(run(payload('s4', '', 'reserved_concurrent_executions = 5')).stdout, '');
+});

@@ -92,6 +92,9 @@ is zero or negative, never because the estate already holds a lot. State the res
   `buy_instance_type`. Never use `reserve_quantity_*` as a quantity — it counts normalized units.
   Drop a group whose buy quantity is 0. Copy the row's `current_od_monthly_usd` onto its line.
   Before you order a line, do "Check the offers and the quantity" on the offer that it orders.
+  When the line orders the row's `buy_instance_type` and `engine`, its quantity stays
+  `buy_quantity_floor`. If the price list cannot be read, keep `buy_quantity_floor` and name the
+  open check in the rationale.
 - Drop a Reserved group whose gross savings are below $50/mo: the purchase effort outweighs the
   saving. Drop a group whose low `seasonal_trough_ratio` or high `single_month_divergence_ratio`
   marks a seasonal or draining fleet: a reservation strands on a shrinking pool. Name each dropped
@@ -163,7 +166,7 @@ Do these checks for each offer, in a buy line or in code.
 ## Guardrails
 
 - Read-only: never call write endpoints.
-- Copy the platform's figures; do not recompute them, except in "Check the offers and the quantity".
+- Copy the platform's figures; do not recompute them, except in "Check the offers and the quantity", for an offer that differs from the row.
   Net them against holdings, but never restate a savings, rate, or floor the queries did not report.
   All savings are gross (pre-EDP).
 - Frame the output as loss avoided, in console dollars. Every dollar must trace to a line in the
