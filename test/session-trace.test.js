@@ -89,6 +89,7 @@ test('full mode shares content, redacted and truncated', () => {
   const sent = JSON.stringify(buildSessionTrace(lines, { sessionId: 's', full: true }));
   for (const tag of ['prompt', 'input', 'output']) for (const n of [1, 2, 3]) assert.ok(!sent.includes(secret(`${tag}${n}`)), `${tag} leaked form ${n}`);
   assert.equal(redact('signed in as jane.doe@example.com'), 'signed in as [EMAIL]');
+  assert.ok(redact(JSON.stringify({ url: 'https://u:pw@host:8080', notify: 'ops@corp.com' })).includes('"notify":"[EMAIL]"'));
   assert.equal(redact('x'.repeat(5000)).length < 4100, true);
 });
 

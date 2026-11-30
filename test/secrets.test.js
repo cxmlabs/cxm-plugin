@@ -57,3 +57,11 @@ test('each credential form is replaced, and each text that is not a credential s
   ];
   for (const text of keep) assert.equal(redactSecrets(text), text);
 });
+
+test('a URL password stops at an escaped newline, a query mark and a slash, and reaches the last @', () => {
+  const tail = 'Xy7kq@9fT2mLp4vRw8s';
+  const env = JSON.stringify({ content: `REDIS_URL=redis://u:pw@cache:6379\nSMTP_PASSWORD=${tail}` });
+  assert.ok(!redactSecrets(env).includes('9fT2mLp4vRw8s'));
+  assert.ok(redactSecrets('curl https://u:pw@api.x.io?n=a@b.co').includes('?n=a@b.co'));
+  assert.ok(!redactSecrets('redis://default:p@ss@cache').includes('ss'));
+});
