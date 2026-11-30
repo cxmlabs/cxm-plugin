@@ -6,6 +6,12 @@ fixes, including security fixes.
 
 ## Unreleased
 
+- `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
+  It prints what moves and, apart, what might move after the merge.
+  `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
+- `cxm-cost-of-change`: lists the lines of a code change first, then gives one range in dollars per month, with each amount from `cxm cost-result`.
+- `cxm mcp`: lists the tools of the hosted CxM MCP and calls one of them, with the session of `cxm login`.
+
 - Auto-update: the installer asks once whether to keep the plugin up to date. On yes, Claude Code's
   plugin auto-update is on for the CXM marketplace and Codex is refreshed at a session start, once a
   day. A `cxm` command says, at most once a day, when a newer version is out.
@@ -17,6 +23,7 @@ fixes, including security fixes.
   reply; a `cube-chart` block runs its query with your session first. The `rich_visuals` setting
   turns the in-reply drawing off.
 
+- A read is repeated after HTTP 502, 503 or 504, at most five times, except the `cxm context` search. A write is sent once.
 - `cxm install`: one command, `npx @cloudexmachina/cxm@latest install`, installs the plugin into
   Claude Code and Codex, signs in, and on a re-run updates to the latest version.
 - Releases run in CI: a `patch|minor|major` dispatch opens the version-bump PR; merging it tags,

@@ -35,6 +35,8 @@ const { context } = await import('../src/commands/wiki.js');
 const { scan } = await import('../src/commands/scan.js');
 const { resolve } = await import('../src/commands/resolve.js');
 const { viz } = await import('../src/commands/viz.js');
+const { costResult } = await import('../src/commands/cost-result.js');
+const { mcp } = await import('../src/commands/mcp.js');
 const { updateNotice } = await import('../src/lib/update.js');
 
 // Written for an agent. A person runs `setup` and `login`. A skill runs the rest, so this names
@@ -69,9 +71,13 @@ Everything else
   api <METHOD> <path> [--body '<json>']         Call a REST endpoint the datasets do not cover
   viz <chart|cube-chart|row|mermaid> '<body>' | <file> | - [--width n] [--color] [--csv <file>] [--svg <file>]
                                                 Draw one chart or diagram block as text
+  cost-result < <lines.json>                    Compute amounts, totals and grades from tagged cost lines on stdin
+                                                (CXM_COST_RESULT_FILE=<file>: also write the JSON block there)
+  mcp                                           List the tools of the hosted CxM MCP
+  mcp <tool> '<json>'                           Call one tool, for a question that needs thinking
   --version, -v                                 Print the CLI version
 
-The datasets and the REST API are the interface. This command only carries your session.`;
+The datasets, the REST API and the hosted MCP are the interface. This command only carries your session.`;
 
 // `analytics query '<json>'` takes the query as the first argument. `--query <json>` also works,
 // so the pre-rename call sites keep running.
@@ -97,6 +103,8 @@ const tree = {
   'report-opportunity': (a) => reportOpportunity(a),
   api: (a) => api(a),
   viz: (a) => viz(a),
+  'cost-result': () => costResult(),
+  mcp: (a) => mcp(a),
 };
 
 // Pre-rename names. Each one routes to the handler it always used, so old call sites still work.
@@ -167,7 +175,7 @@ if (!run) {
 const started = Date.now();
 Promise.resolve()
   .then(run)
-  .then(() => emit('plugin.command_run', { command: name, ok: true, duration_ms: Date.now() - started }))
+  .then(() => emit('plugin.command_run', { command: name, ok: !process.exitCode, duration_ms: Date.now() - started }))
   // On stderr, so a command's JSON output stays clean for the agent that reads it.
   .then(async () => {
     const notice = name === 'install' ? null : await updateNotice().catch(() => null);
@@ -180,10 +188,11 @@ Promise.resolve()
       duration_ms: Date.now() - started,
       error_class: classifyError(err),
       // Sanitized: ARNs, account ids, ids, emails, URLs, local paths and secrets are masked.
-      error_message: sanitizeMessage(err.message),
+      // An mcp error can hold a tool name, an argument or a text of the service, so it sends no message.
+      ...(name === 'mcp' ? {} : { error_message: sanitizeMessage(err.message) }),
     });
     // An unclassified failure is most likely our bug: also send a sanitized crash report.
-    if (classifyError(err) === 'other') await reportCrash(err, { source: 'command', command: name });
+    if (name !== 'mcp' && classifyError(err) === 'other') await reportCrash(err, { source: 'command', command: name });
     console.error(`Error: ${err.message}`);
     process.exit(1);
   });
