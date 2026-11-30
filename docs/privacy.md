@@ -55,12 +55,15 @@ it. It never carries a frame from your code or your file paths.
 your prompts, the agent's answers, and tool inputs and outputs. Each is cut to 4,000 characters, and
 emails are replaced with `[EMAIL]` and these credential forms with `[REDACTED]`:
 
-- the value after a name that ends in `secret`, `token`, `password`, `passwd` or `key`, and then `=`
-  or `:` (for example `AWS_SECRET_ACCESS_KEY=…`, `"api_key": "…"`);
-- the value after a command-line flag with such a name and a space (`--password …`);
-- for these two forms, a value of 8 characters or more, up to a space, a quote, a comma or `}`;
+- the value after a name that ends in `secret`, `token`, `password`, `passwd` or `key`, and then `=`,
+  `:` or `:=` (for example `AWS_SECRET_ACCESS_KEY=…`, `"api_key": "…"`);
+- the value after a space, when a command-line flag with such a name comes before it
+  (`--password …`), or the bare name `secret`, `token`, `password`, `passwd` or `api_key`
+  (`aws_session_token …`). A bare `key` and a space are not enough;
+- for these forms, a value of 8 characters or more, up to a space, a quote, a comma, `}` or an
+  escaped newline or tab (`\n`, `\r`, `\t`);
 - the value of a Bearer or Basic `Authorization` header;
-- the password in a `scheme://user:password@host` URL;
+- the password in a `scheme://user:password@host` URL, up to the last `@` before the host;
 - a PEM block, also when its END line is missing;
 - AWS access key ids, JWTs, and tokens with a known prefix (GitHub, Slack, OpenAI, Anthropic, Stripe,
   Google, PostHog).

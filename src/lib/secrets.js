@@ -5,9 +5,10 @@ const SECRETS = [
   /-----BEGIN [A-Z ]*-----[\s\S]*?(?:-----END [A-Z ]*-----|$)/g,
   /(?<=^|[^A-Za-z0-9]|\\[nrt])(?:(?:AKIA|ASIA)[0-9A-Z]{16}\b|(?:phc_|phx_|whsec_|xapp-|xoxe-|ya29\.|GOCSPX-|gh[pousr]_|github_pat_|xox[abposr]-|sk-|[sr]k_(?:live|test)_|AIza)[\w-]{16,}|eyJ[\w-]+\.[\w-]+\.[\w-]*)/g,
   /(authorization\\*["']?\s*[:=]\s*\\*["']?(?:bearer|basic)\s+)[^\s"'\\,}]+/gi,
-  /(\b[a-z][\w+.-]*:\/\/[^\s:@/]*:)[^\s@/]+(?=@)/gi,
-  /((?:secret|token|password|passwd|key)\\*["']?\s*[:=]\s*\\*["']?)(?:[^\s"'\\,}]|\\\\|\\(?![nrt"'])){8,}/gi,
-  /(\B--?[\w-]*(?:secret|token|password|passwd|key)\s+\\*["']?)[^\s"'\\,}]{8,}/gi,
+  /(\b[a-z][\w+.-]*:\/\/[^\s:@/]*:)[^\s/]+(?=@)/gi,
+  /((?:secret|token|password|passwd|key)\\*["']?\s*:?[:=]\s*\\*["']?)(?:[^\s"'\\,}]|\\\\|\\(?![nrt"'])){8,}/gi,
+  // A space separates a value from a flag, or from a bare name that is never a plain word such as "key".
+  /((?:\B--?[\w-]*(?:secret|token|password|passwd|key)|(?:secret|token|password|passwd|api[_-]?key))[ \t]+\\*["']?)(?:[^\s"'\\,}]|\\\\|\\(?![nrt"'])){8,}/gi,
 ];
 
 export const redactSecrets = (text, mask = '[REDACTED]') =>
