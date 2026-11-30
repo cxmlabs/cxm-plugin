@@ -63,7 +63,7 @@ emails are replaced with `[EMAIL]` and these credential forms with `[REDACTED]`:
 - for these forms, a value of 8 characters or more, up to a space, a quote, a comma, `}` or an
   escaped newline or tab (`\n`, `\r`, `\t`);
 - the value of a Bearer or Basic `Authorization` header;
-- the password in a `scheme://user:password@host` URL, up to the last `@` before the host;
+- the password in a `scheme://user:password@host` URL, up to the last `@` before the host, and not past `/`, `?`, `#`, a quote or an escaped newline;
 - a PEM block, also when its END line is missing;
 - AWS access key ids, JWTs, and tokens with a known prefix (GitHub, Slack, OpenAI, Anthropic, Stripe,
   Google, PostHog).
