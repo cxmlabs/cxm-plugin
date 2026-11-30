@@ -23,9 +23,8 @@ This plugin holds no server of its own.
 To place a call, ask one question: can a script write the request from known values or from the schema, send it, and use the answer without a judgment?
 If yes, use the API. If no, use the central CxM MCP.
 
-This is the exception to the second bullet of the rule. An agent writes the query of a deterministic
-call, but the call itself stays deterministic. Write the query from the output of
-`cxm analytics schema`, and send it through the API.
+An agent writes the query of a deterministic call, but the call itself stays deterministic. Write the
+query from the output of `cxm analytics schema`, and send it through the API.
 
 ## Why the CLI stays
 
