@@ -22,35 +22,61 @@ const MAX_CHARS = 4000;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const SECRET = /\b(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|phc_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b|((?:secret|token|password|passwd|api[_-]?key)["'\s:=]+)[^\s"',}]{8,}/gi;
 
-// A quote inside `$(` opens a new scope. A `#` at the start of a word, outside quotes, is a comment.
-function quotedOrComment(text) {
+// Read shell text. `open` is true inside a quote or comment. `bare` is the text outside them, with `''` for each quote.
+function scan(text) {
   let single = false;
   let ansi = false;
   let double = false;
   let comment = false;
+  let dollar = -1;
+  let bare = '';
   const outer = [];
   for (let k = 0; k < text.length; k++) {
     const c = text[k];
     if (single) {
       if (ansi && c === '\\') k++;
       else single = c !== "'";
-    } else if (c === '\\') k++;
-    else if (c === "'" && !double) {
-      single = true;
-      ansi = text[k - 1] === '$' && text[k - 2] !== '\\';
-    }
-    else if (c === '"') double = !double;
-    else if (c === '$' && text[k + 1] === '(') {
-      outer.push(double);
-      double = false;
+    } else if (c === '\\') {
       k++;
-    } else if (c === ')' && outer.length && !double) double = outer.pop();
-    else if (c === '#' && !double && (k === 0 || /[\s;&|()<>]/.test(text[k - 1]))) {
+      if (!double) bare += 'x';
+    } else if (c === "'" && !double) {
+      single = true;
+      ansi = dollar === k - 1;
+      bare += "''";
+    } else if (c === '"') {
+      double = !double;
+      if (double) bare += "''";
+    } else if (c === '$') {
+      dollar = k;
+      if (!double) bare += c;
+      if (text[k + 1] === '(') {
+        outer.push(double);
+        double = false;
+        bare += '(';
+        k++;
+      }
+    } else if (c === ')' && outer.length && !double) {
+      double = outer.pop();
+      bare += c;
+    } else if (c === '#' && !double && (k === 0 || /[\s;&|()<>]/.test(text[k - 1]))) {
       while (k + 1 < text.length && text[k + 1] !== '\n') k++;
       comment = k + 1 >= text.length;
-    }
+    } else if (!double) bare += c;
   }
-  return single || double || comment;
+  return { open: single || double || comment, bare };
+}
+
+// True when a `((` of the text stays open to its end: a `<<` there is arithmetic, not a heredoc.
+function inArithmetic(bare) {
+  for (const m of bare.matchAll(/\((?=\()/g)) {
+    let depth = 2;
+    for (const c of bare.slice(m.index + 2)) {
+      depth += (c === '(') - (c === ')');
+      if (depth < 2) break;
+    }
+    if (depth >= 2) return true;
+  }
+  return false;
 }
 
 // Drop each heredoc body, through its terminator line. An opener with no terminator drops all later lines.
@@ -62,10 +88,8 @@ function stripHeredocs(command) {
     let at = i;
     for (const m of lines[i].matchAll(HEREDOC_OPENER)) {
       const before = lines[i].slice(0, m.index);
-      if (quotedOrComment([...kept.slice(0, -1), before].join('\n'))) continue;
-      const bare = before.replace(QUOTED, "''");
-      const open = bare.lastIndexOf('((');
-      if (open >= 0 && [...bare.slice(open + 2)].reduce((d, c) => d + (c === '(') - (c === ')'), 2) >= 2) continue;
+      const { open, bare } = scan([...kept.slice(0, -1), before].join('\n'));
+      if (open || inArithmetic(bare.slice(bare.lastIndexOf('\n') + 1))) continue;
       const word = m[2].replace(/['"\\]/g, '');
       const end = lines.findIndex((l, j) => j > at && (m[1] ? l.replace(/^\t+/, '') : l) === word);
       if (end > at) at = end;
