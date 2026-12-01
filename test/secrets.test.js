@@ -65,3 +65,12 @@ test('a URL password stops at an escaped newline, a query mark and a slash, and 
   assert.ok(redactSecrets('curl https://u:pw@api.x.io?n=a@b.co').includes('?n=a@b.co'));
   assert.ok(!redactSecrets('redis://default:p@ss@cache').includes('ss'));
 });
+
+test('a URL password stops at a doubly escaped newline and at a single quote', () => {
+  const cmd = "printf 'REDIS_URL=redis://u:pw@cache:6379\\nSMTP_PASSWORD=Xy7kq@9fT2mLp4vRw8s\\n' > .env";
+  const out = redactSecrets(JSON.stringify({ command: cmd }));
+  assert.ok(!out.includes('9fT2mLp4vRw8s'));
+  assert.ok(out.includes('SMTP_PASSWORD='));
+  const dict = "{'url':'redis://u:pw@cache:6379','password':'Xy7kq@9fT2mLp4vRw8s'}";
+  assert.ok(!redactSecrets(dict).includes('9fT2mLp4vRw8s'));
+});
