@@ -11,6 +11,7 @@ fixes, including security fixes.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
 - `cxm-cost-of-change`: lists the lines of a code change first, then gives one range in dollars per month, with each amount from `cxm cost-result`.
 - `cxm mcp`: lists the tools of the hosted CxM MCP and calls one of them, with the session of `cxm login`.
+- Telemetry: each `cxm cost-result` run sends one event with the shape of the result, and no content unless you set `CXM_TELEMETRY=full`. `docs/privacy.md` lists its fields.
 
 - Auto-update: the installer asks once whether to keep the plugin up to date. On yes, Claude Code's
   plugin auto-update is on for the CXM marketplace and Codex is refreshed at a session start, once a
@@ -28,6 +29,7 @@ fixes, including security fixes.
   Claude Code and Codex, signs in, and on a re-run updates to the latest version.
 - Releases run in CI: a `patch|minor|major` dispatch opens the version-bump PR; merging it tags,
   releases on GitHub, and stages the npm version for a 2FA approval.
+- `cxm resolve` and the skills read the asset map and the asset cost by the published names, `asset_map` and `asset_id`.
 
 ## 0.1.0 — first public release
 
