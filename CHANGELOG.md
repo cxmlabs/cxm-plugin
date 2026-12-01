@@ -11,6 +11,7 @@ fixes, including security fixes.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
 - `cxm-cost-of-change`: lists the lines of a code change first, then gives one range in dollars per month, with each amount from `cxm cost-result`.
 - `cxm mcp`: lists the tools of the hosted CxM MCP and calls one of them, with the session of `cxm login`.
+- Telemetry: each `cxm cost-result` run sends one event with the shape of the result, and no content unless you set `CXM_TELEMETRY=full`. `docs/privacy.md` lists its fields.
 
 - Auto-update: the installer asks once whether to keep the plugin up to date. On yes, Claude Code's
   plugin auto-update is on for the CXM marketplace and Codex is refreshed at a session start, once a
