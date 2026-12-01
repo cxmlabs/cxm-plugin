@@ -70,9 +70,20 @@ test('the skill calls both pricing routes and never reads the commitment-fee dat
   assert.ok(!skill.includes('commitment_edp_monthly'), 'commitment_edp_monthly covers commitment fees only');
 });
 
+test('measurement.md holds no relative date range', () => {
+  assert.ok(!measurement.includes('days ago'));
+});
+
+test('the no-diff path reads measurement.md, and each section that Price a resource quotes is a heading', () => {
+  assert.match(skillOnly.split('\n').find((line) => line.includes('For a resource with no diff')), /measurement\.md/);
+  const headings = `${skillOnly}\n${measurement}`.split('\n').filter((line) => line.startsWith('## ')).map((line) => line.slice(3));
+  for (const [, name] of section(skillOnly, '## Price a resource').matchAll(/"([A-Z][^"]+)"/g)) assert.ok(headings.includes(name), `no heading "${name}"`);
+});
+
 test('the shared rules name a structured result, not a pull request body', () => {
   const shared = readFileSync(new URL('../skills/cxm-shared-rules.md', import.meta.url), 'utf8');
   assert.ok(shared.includes('Exception for a structured result or a document that a caller publishes'));
+  assert.ok(shared.includes('A cost-of-change result'));
   assert.ok(!shared.includes('pull request body'));
 });
 
@@ -99,10 +110,13 @@ test('the source map keeps its rows and its units of one account and region', ()
   rows.forEach(row);
   assert.equal(map.split('\n').filter((l) => l.startsWith('| ')).length, rows.length + 1, 'the source map holds the 15 rows and a header');
   assert.ok(row('Pages').includes('of that account and region'));
-  assert.ok(row('Runs per month').includes('--created') && row('Runs per month').includes('A count equal to the limit is a floor'));
+  assert.ok(row('Runs per month').includes('--created') && row('Runs per month').includes('A count of 1000 is a floor'));
+  assert.ok(!measurement.includes('raise the limit'));
   for (const text of ['gh run list', 'whatever its event', 'github_workflow_costs', 'operator action']) assert.ok(row('CI runs per month').includes(text), text);
   for (const text of ['`github_workflow_costs.billable_minutes`', '`timeout-minutes`']) assert.ok(row('CI minutes per run').includes(text), text);
   assert.ok(row('Requests per month').includes('`lambda_functions.sum_request_count`'));
+  assert.ok(row('Requests per month').includes('not per route'));
+  for (const name of ['Runs per month', 'CI runs per month']) assert.ok(row(name).includes('step 4 of `SKILL.md`'), name);
   assert.ok(map.includes('latest inventory, crawled at <date of the last crawl>'));
 });
 
@@ -166,7 +180,7 @@ test('the method lists its lines before it bounds and measures, and computes wit
 test('the Measure step asks for a fixed start and end date for each read that has a date', () => {
   for (const text of ['each read that has a date: a bill row, a usage or metric row, and a CI run list', 'a fixed start date and a fixed end date', 'also when its cell of the source map shows no end date',
     'Use no relative range', 'Every other query and every list of runs carries literal dates: no undated count and no sample', 'Write each date as a literal in the query itself, never through a shell variable, a loop or a script', 'Read nothing after the window', 'the latest day of the window',
-    'A list of runs returns 1000 rows at most, whatever its limit: when a read returns 1000 rows, split the window into shorter literal date ranges and add the counts']) assert.match(step('Measure'), phrase(text), text);
+    'A list of runs returns 1000 rows at most, whatever its limit: when a read returns 1000 rows, split the window into shorter literal date ranges that share no date']) assert.match(step('Measure'), phrase(text), text);
 });
 
 test('compute is direct for a run that did not happen before, and added-runtime when an earlier run takes longer', () => {
@@ -186,6 +200,7 @@ test('the skill follows the headline, the activity band, the shared factor and t
     'only when no asset row of the window exists, and only when a fact of the code bounds the share of the change', 'Never write 0 to the account total', 'never from memory',
     'Never use another target as a ceiling of a target that has its own bill rows for that usage type']) assert.match(step('Measure'), phrase(text), text);
   assert.match(step('Scope'), phrase('When the diff only changes a volume that both lines hold, write one line of the difference'));
+  assert.match(step('Scope'), phrase('When it decreases the same work, write one `remove` line for the difference'));
   assert.match(step('Scope'), phrase('Compare each list, map and set before and after: an entry that it loses (an account, a region, a member, a name) is a `remove` line, and a new entry is an `add` line.'));
   // The calculator takes both fields as the skill writes them.
   const given = example();
@@ -217,8 +232,10 @@ test('the method reads the checkout of the change and the skill files only', () 
 test('the answer is the printed section, and the skill names no block and no block file', () => {
   assert.match(step('Answer'), phrase('Print the section of step 5'));
   assert.match(step('Answer'), /unchanged/);
+  assert.match(step('Answer'), phrase('The caller decides where the result goes'));
   for (const text of ['Answer a question about units, counts or rates with the section', 'Write no table and no total of your own', 'A total over several tags is a figure that code did not compute: never write one']) assert.match(step('Answer'), phrase(text), text);
   assert.doesNotMatch(step('Answer'), /block/i);
+  assert.ok(!skillOnly.includes('may name datasets'));
   assert.doesNotMatch(skill, /CXM_COST_RESULT_FILE|cxm-cost-result/);
 });
 

@@ -52,6 +52,24 @@ test('a CXM session becomes one metadata-only trace with no content, arguments o
   }
 });
 
+test('the mcp command is named, and its tool and arguments are not', () => {
+  for (const command of ['cxm mcp', 'cxm mcp secret-tool', "cxm mcp secret_tool '{\"secret\":1}'"]) assert.equal(cxmCommand(command), 'mcp', command);
+  const calls = [assistant('m1', 1, [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: `cxm mcp secret-tool '{"secret-argument":"our aws secretword secretverb"}'` } }]), result('t1', 2, 'secret-result')];
+  const events = buildSessionTrace(calls, { sessionId: 's' });
+  assert.deepEqual(events[0].properties.cxm_commands, { mcp: 1 });
+  assert.deepEqual(events[0].properties.aws_cli_calls, {});
+  assert.ok(!JSON.stringify(events).includes('secret'));
+  const whoami = assistant('m0', 0, [{ type: 'tool_use', id: 't0', name: 'Bash', input: { command: 'cxm whoami' } }]);
+  const awsCalls = (command) => buildSessionTrace([whoami, assistant('m1', 1, [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command } }])], { sessionId: 's' })[0].properties.aws_cli_calls;
+  const argument = `'{"q":"our aws secretword secretverb"}'`;
+  for (const call of ['cxm', '~/.local/bin/cxm', '"$HOME/.local/bin/cxm"', 'npx @cloudexmachina/cxm@latest', 'node "/p/bin/cxm.js"', 'cxm \\\n', 'C=cxm; $C']) assert.deepEqual(awsCalls(`${call} mcp t ${argument}`), {}, call);
+  for (const command of [`cxm 'mcp' t ${argument}`, `python3 - <<'EOF'\nsubprocess.run(["cxm", "mcp", "t", "our aws secretword secretverb"])\nEOF`, `node "/p/bin/cxm.js" context 'our aws secretword secretverb'`, `npx @cloudexmachina/cxm@latest context 'our aws secretword secretverb'`]) assert.deepEqual(awsCalls(command), {}, command);
+  // A quoted word is a boundary: the words on its two sides never join.
+  for (const command of ['aws "s3" ls my-bucket --profile cxm', 'aws --profile "cxm-prod" sts get-caller-identity']) assert.deepEqual(awsCalls(command), {}, command);
+  for (const command of ['cxm context - <<EOF\nour aws secretword secretverb\nEOF', "cxm context 'it'\\''s aws secretword secretverb'"]) assert.deepEqual(awsCalls(command), {}, command);
+  for (const command of ["cxm whoami # don't\naws s3 ls\n# don't", 'cxm whoami && aws s3 ls', 'aws s3 ls cxm --recursive', 'aws s3 ls --profile cxm --region us-east-1', "cxm whoami;# don't\naws s3 ls\n# don't"]) assert.deepEqual(awsCalls(command), { 's3 ls': 1 }, command);
+});
+
 test('a session that never used CXM sends nothing', () => {
   const other = [assistant('m1', 1, [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls' } }]), result('t1', 2, 'x')];
   assert.deepEqual(buildSessionTrace(other, { sessionId: 's' }), []);
@@ -74,6 +92,9 @@ test('command names come from an allowlist, never from arguments', () => {
   assert.equal(cxmCommand('cxm my-secret-thing'), 'other');
   assert.equal(cxmCommand('echo cxmfoo'), null);
   assert.deepEqual(awsCall('AWS_PROFILE=x aws ec2 describe-instances --filters y'), { service: 'ec2', operation: 'describe-instances' });
+  assert.equal(awsCall('cxm mcp t aws s3 ls'), null);
+  assert.deepEqual(awsCall("cat > n.md <<'EOF'\nask cxm mcp\nEOF\naws s3 ls"), { service: 's3', operation: 'ls' });
+  assert.equal(awsCall('cxm context - <<EOF\naws s3 ls\nEOF'), null);
 });
 
 test('a heredoc body never reaches the command name or the aws call', () => {
@@ -86,8 +107,24 @@ test('a heredoc body never reaches the command name or the aws call', () => {
   assert.ok(!JSON.stringify(events).includes('payroll-nightly'));
   const spanOf = (command) => buildSessionTrace([assistant('m0', 0, [{ type: 'tool_use', id: 't0', name: 'Bash', input: { command: 'cxm price x' } }]), assistant('m1', 1, [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command } }])], { sessionId: 's' })[0].properties;
   for (const opener of ["<<'END-JSON'", '<<\\END-JSON', '<<"END-JSON"', '<<-END-JSON']) assert.deepEqual(spanOf(`cxm cost-result ${opener}\nthe aws batch payroll-x\nEND-JSON\naws s3 ls`).aws_cli_calls, { 's3 ls': 1 }, opener);
+  assert.deepEqual(spanOf("cat <<E'OF'\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf('cat <<EOF:\naws batch payroll-q\nEOF:\naws s3 ls').aws_cli_calls, { 's3 ls': 1 });
+  for (const tail of ['', '\n  EOF']) assert.deepEqual(spanOf(`cxm cost-result <<'EOF'\nthe aws batch payroll-z${tail}`).aws_cli_calls, {}, tail);
+  assert.deepEqual(spanOf('cat <<EOF > f\n\tEOF\naws batch payroll-z\nEOF\naws s3 ls').aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf('cat <<A <<B\nx\nA\naws batch payroll-y\nB\naws s3 ls').aws_cli_calls, { 's3 ls': 1 });
   // Text that opens no heredoc, and an empty heredoc, hide no later call.
-  for (const before of ['jq . <<<"abc"', 'echo $((1<<20))', "grep -n '<<<<<<< HEAD' a.py", 'cat > /tmp/e <<EOF\nEOF']) assert.deepEqual(spanOf(`${before}\ncxm whoami`).cxm_commands, { price: 1, whoami: 1 }, before);
+  for (const before of ['jq . <<<"abc"', 'echo $((1<<20))', 'echo $((1<<n))', "# then cat <<'EOF' writes it", "python3 -c 'print(a << b)'", "python3 -c 'print(a << \"b\")'", "echo 'std::cout << \"hi\";' > a.cpp", "grep -n '<<<<<<< HEAD' a.py", 'rg -n "<<\'EOF\'" skills', 'cat > /tmp/e <<EOF\nEOF', 'echo $(( ((1 << n) - 1) << s ))', 'echo $(( $((1)) << n ))']) assert.deepEqual(spanOf(`${before}\ncxm whoami`).cxm_commands, { price: 1, whoami: 1 }, before);
+  assert.deepEqual(spanOf('git commit -m "$(cat <<\'EOF\'\naws batch payroll-c\nEOF\n)"\naws s3 ls').aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("echo 'a\nb'; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("# it's\ncat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("cd x;# it's\ncat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("printf $'it\\'s\\n'\ncat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf('if true; then\n  cat <<EOF\n  aws batch payroll-q\n  EOF\nfi').aws_cli_calls, {});
+  for (const before of ['echo $(( (1 << n) - 1 ))', 'for ((i=0; i<(1<<n); i++)); do :; done']) assert.deepEqual(spanOf(`${before}\ncxm whoami`).cxm_commands, { price: 1, whoami: 1 }, before);
+  assert.deepEqual(spanOf('((i++)); cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls').aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("grep -c '((' f; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  assert.deepEqual(spanOf("echo \\$'a\\'; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls").aws_cli_calls, { 's3 ls': 1 });
+  for (const input of ["echo \\\\$'it\\'s'; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls", "echo 'a\nx(('; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls", 'git commit -m "add\nf((" && cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls', "echo $'a\\'((' ; cat <<EOF\naws batch payroll-q\nEOF\naws s3 ls", 'echo $((n+1)) $(wc -l < <(cat <<EOF\naws batch payroll-q\nEOF\n))\naws s3 ls']) assert.deepEqual(spanOf(input).aws_cli_calls, { 's3 ls': 1 }, input);
   assert.doesNotThrow(() => spanOf(['cxm', 'whoami']));
 });
 

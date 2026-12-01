@@ -8,16 +8,97 @@ import { draw, needsRows, splitReply } from './viz.js';
 // `cxm` sub-commands we may name. Anything else is reported as `other`, so an argument can never leak.
 const CXM_COMMANDS = new Set([
   'setup', 'init', 'login', 'whoami', 'uninstall', 'price', 'context', 'resolve', 'scan', 'report-opportunity', 'cost-result', 'api',
-  'analytics query', 'analytics schema', 'cube', 'wiki', 'viz', 'viz chart', 'viz cube-chart', 'viz row', 'viz mermaid',
+  'analytics query', 'analytics schema', 'cube', 'wiki', 'viz', 'viz chart', 'viz cube-chart', 'viz row', 'viz mermaid', 'mcp',
 ]);
 const CXM_CALL = /(?:^|[\s;&|(`])(?:cxm|\S*\/bin\/cxm\.js)\s+([a-z-]+)(?:\s+([a-z-]+))?/;
 const AWS_CALL = /(?:^|[\s;&|(`])aws\s+([a-z0-9-]+)\s+([a-z0-9-]+)/;
-const HEREDOC = /((?<!<)<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w.-]*))[^\n]*)[\s\S]*?(?:\n\t*\2\3\4(?=\n|$)|$)/g;
+// An argument of a `cxm` call can hold the words of an AWS call.
+const MCP_CALL = /cxm[\s\S]*\bmcp\b/i;
+const QUOTED = /'[^']*'(?:\\''[^']*')*|"(?:\\[\s\S]|[^"\\])*"|(?<![^\s;&|()<>])#.*/g;
+const HEREDOC_OPENER = /(?<!<)<<(-?)[ \t]*((?:[^\s;&|<>()'"\\]|\\.|'[^'\n]*'|"[^"\n]*")+)/g;
 const BUILTIN_TOOL = /^[A-Z][A-Za-z]+$/;
 const MAX_EVENTS = 400;
 const MAX_CHARS = 4000;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const SECRET = /\b(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|phc_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b|((?:secret|token|password|passwd|api[_-]?key)["'\s:=]+)[^\s"',}]{8,}/gi;
+
+// Read shell text. `open` is true inside a quote or comment. `bare` is the text outside them, with `''` for each quote.
+function scan(text) {
+  let single = false;
+  let ansi = false;
+  let double = false;
+  let comment = false;
+  let dollar = -1;
+  let bare = '';
+  const outer = [];
+  for (let k = 0; k < text.length; k++) {
+    const c = text[k];
+    if (single) {
+      if (ansi && c === '\\') k++;
+      else single = c !== "'";
+    } else if (c === '\\') {
+      k++;
+      if (!double) bare += 'x';
+    } else if (c === "'" && !double) {
+      single = true;
+      ansi = dollar === k - 1;
+      bare += "''";
+    } else if (c === '"') {
+      double = !double;
+      if (double) bare += "''";
+    } else if (c === '$') {
+      dollar = k;
+      if (!double) bare += c;
+      if (text[k + 1] === '(') {
+        outer.push(double);
+        double = false;
+        bare += '(';
+        k++;
+      }
+    } else if (c === ')' && outer.length && !double) {
+      double = outer.pop();
+      bare += c;
+    } else if (c === '#' && !double && (k === 0 || /[\s;&|()<>]/.test(text[k - 1]))) {
+      while (k + 1 < text.length && text[k + 1] !== '\n') k++;
+      comment = k + 1 >= text.length;
+    } else if (!double) bare += c;
+  }
+  return { open: single || double || comment, bare };
+}
+
+// True when a `((` of the text stays open to its end: a `<<` there is arithmetic, not a heredoc.
+function inArithmetic(bare) {
+  for (const m of bare.matchAll(/\((?=\()/g)) {
+    let depth = 2;
+    for (const c of bare.slice(m.index + 2)) {
+      depth += (c === '(') - (c === ')');
+      if (depth < 2) break;
+    }
+    if (depth >= 2) return true;
+  }
+  return false;
+}
+
+// Drop each heredoc body, through its terminator line. An opener with no terminator drops all later lines.
+function stripHeredocs(command) {
+  const lines = command.split('\n');
+  const kept = [];
+  for (let i = 0; i < lines.length; i++) {
+    kept.push(lines[i]);
+    let at = i;
+    for (const m of lines[i].matchAll(HEREDOC_OPENER)) {
+      const before = lines[i].slice(0, m.index);
+      const { open, bare } = scan([...kept.slice(0, -1), before].join('\n'));
+      if (open || inArithmetic(bare.slice(bare.lastIndexOf('\n') + 1))) continue;
+      const word = m[2].replace(/['"\\]/g, '');
+      const end = lines.findIndex((l, j) => j > at && (m[1] ? l.replace(/^\t+/, '') : l) === word);
+      if (end > at) at = end;
+      else at = lines.length;
+    }
+    i = at;
+  }
+  return kept.join('\n');
+}
 
 // Why a block would show as source, not drawn: its kind and a fixed reason, never its content.
 function drawFailure({ kind, body }) {
@@ -40,7 +121,11 @@ export function cxmCommand(command) {
 }
 
 export function awsCall(command) {
-  const m = AWS_CALL.exec(command ?? '');
+  if (!command) return null;
+  const body = stripHeredocs(command);
+  if (MCP_CALL.test(body)) return null;
+  const text = /\bcxm\b/.test(body) ? body.replace(QUOTED, "''") : body;
+  const m = AWS_CALL.exec(text);
   return m ? { service: m[1], operation: m[2] } : null;
 }
 
@@ -126,13 +211,15 @@ export function buildSessionTrace(lines, { sessionId, reason, full = false, alwa
   const spans = [...toolUses.entries()].map(([id, t]) => {
     const r = results.get(id);
     // A heredoc body holds free text, so the command name and the aws call are read without it.
-    const command = t.name === 'Bash' && t.input?.command ? String(t.input.command).replace(HEREDOC, '$1') : null;
+    const raw = t.name === 'Bash' && t.input?.command ? String(t.input.command) : null;
+    const command = raw ? stripHeredocs(raw) : null;
+    const cxm = command ? cxmCommand(command) : null;
     return {
       id,
       tool: toolName(t.name),
       skill: t.name === 'Skill' ? cxmSkill(t.input, ours) : skillRead(t.name, t.input, ours),
-      cxm: command ? cxmCommand(command) : null,
-      aws: command ? awsCall(command) : null,
+      cxm,
+      aws: raw ? awsCall(raw) : null,
       isError: r?.isError ?? false,
       latency: ms(t.at, r?.at),
       at: t.at,
