@@ -6,6 +6,9 @@ fixes, including security fixes.
 
 ## Unreleased
 
+- Telemetry: full-mode content and crash reports replace more credential forms, from one shared list
+  (`docs/privacy.md` lists them).
+
 - `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
   It prints what moves and, apart, what might move after the merge.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
