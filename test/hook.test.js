@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,8 +106,9 @@ test('commitment-nudge prints once per session and stays silent for subagents, u
   assert.equal(again.status, 0, again.stderr);
   assert.equal(again.stdout, '');
   assert.equal(run(payload('s2', '"agent_id":"a1",')).stdout, '');
-  assert.equal(run(payload('../x')).stdout, '');
-  assert.equal(existsSync(join(tmp, '..', 'cxm-commitments-..')), false);
+  mkdirSync(join(tmp, 'cxm-commitments-a'));
+  assert.equal(run(payload('a/../pwn')).stdout, '');
+  assert.equal(existsSync(join(tmp, 'pwn')), false);
   assert.equal(run('').stdout, '');
   assert.equal(run(payload('s3', '', 'reserve(n)')).stdout, '');
   assert.equal(run(payload('s4', '', 'reserved_concurrent_executions = 5')).stdout, '');
