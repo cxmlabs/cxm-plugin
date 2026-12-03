@@ -28,12 +28,10 @@ measures, dimensions and segments. You write the query. No example in a skill is
 
 ## Recommendations
 
-- **Check what depends on it before you recommend a cut.** Before you tell the user to reduce,
-  turn off, delete or expire something (metrics, logs, data, a resource), find what uses it. Read
-  the `cxm-repo-graph` dependency links and the `cxm-cloud-context` tribal knowledge first. Then use
-  read-only calls: alarms, dashboards, infrastructure code in the repository, other consumers. Say
-  what breaks and how to replace it. Say when the cut deletes data that has a purpose, such as
-  security or audit logs.
+- **Check what depends on a change before you recommend it.** Every recommendation that changes
+  a configuration or a resource has dependents. Find the dependents of the change that you propose,
+  with read-only calls, and check each one. Say what the change breaks or removes, and how to
+  replace it.
 - **A saving never exceeds the spend it comes from.** Measure the current spend of the same scope
   (same resources, same period) first. A saving is a share of that spend, never more.
 - **Check each figure against its own total.** Compare a part (one bucket, one usage type, one
