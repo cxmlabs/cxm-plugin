@@ -15,10 +15,10 @@ It holds how to query CXM and how to answer, for every CXM skill. Follow it in e
 The cube below is grained by **service / account / region**. Pick the path before you query:
 
 - **Top spend / where the money goes / biggest drivers** → the service-level cube below.
-- **Finer than service** — a **usage type** (data transfer, NAT, egress, cross-AZ, S3 GET-vs-PUT
-  requests), a **per-resource** split (by bucket / instance / resource), a specific **account**, or a
+- **Finer than service** — a **usage type** (data transfer, NAT, egress, cross-AZ), an **API
+  operation** (S3 GET vs PUT vs LIST requests), a **per-resource** split (by bucket / instance / resource), a specific **account**, or a
   **spike** ("what drove it", "why did X jump") → the service-level cube can't resolve these, but
-  **CloudExMachina's line-item cost cube `costs` can** — it carries `usage_type`,
+  **CloudExMachina's line-item cost cube `costs` can** — it carries `usage_type`, `operation`,
   `asset_id`, `account_id`, `product_service_name`, and `billing_day`. Query THAT via `cxm analytics query`
   (unsure of the exact measure/dimension names? `cxm analytics schema costs` lists them in one
   call — don't guess or grep). Only if the cube genuinely can't
@@ -54,15 +54,22 @@ data to **CloudExMachina**.
 ## When service-level isn't the grain the question needs
 
 The service-level cube (`spend_by_service`) is grained by **service / account / region**.
-The line-item cube **`costs`** goes finer — `usage_type`, `asset_id`, `account_id`,
+The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_id`, `account_id`,
 `product_service_name`, `billing_day`. Reach for it, don't hand the query back:
 
-- **Usage-type attribution** — "data transfer", "NAT", "egress", "cross-AZ", **S3 GET vs PUT**. These
+- **Usage-type attribution** — "data transfer", "NAT", "egress", "cross-AZ". These
   are usage types billed *inside* services. Group `costs` by `usage_type` (filter to the
-  service). S3 requests: `Requests-Tier1` = PUT/COPY/POST/LIST, `Requests-Tier2` = GET/SELECT. Quote
-  the usage types with $ (and volume where the row has it).
+  service). Quote the usage types with $ (and volume where the row has it).
+- **Operation attribution** — **S3 GET vs PUT vs LIST**, or any "which API call costs". Group `costs`
+  by `operation` × `usage_type` (`GetObject`, `PutObject`, `ListBucket`, …). `Requests-Tier1` bills
+  PUT, COPY, POST and LIST together, so never call Tier1 "PUT": LIST can be most of it. For request
+  cost, keep only the usage types that contain `Requests-` (operator `contains`: outside us-east-1
+  they carry a region prefix, such as `EUW1-Requests-Tier1`). Egress rows also carry `GetObject`,
+  so report egress on its own line. `operation` scans the raw bill: filter on `product_code`, the accounts and the
+  dates, use the `usage_charges_only` segment, and pass `--timeout 300`.
 - **Per-resource** ("by bucket", "which instance") — add `asset_id` to the dimensions (drop the rows
-  where it's null or empty). This is how you answer "GET vs PUT **by bucket**" — `usage_type` × `asset_id`.
+  where it's null or empty). This is how you answer "GET vs PUT **by bucket**" — `operation` ×
+  `usage_type` × `asset_id`.
 - **A spike / "what drove it"** — group `costs` by `billing_day` (× account/service), compare
   the spike window to the prior baseline, name what moved, then drill to `usage_type`. Lead with the
   driver, its $, and the delta vs baseline.
