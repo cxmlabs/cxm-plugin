@@ -26,6 +26,18 @@ measures, dimensions and segments. You write the query. No example in a skill is
 - **Attribution:** the data comes from CloudExMachina — convey it once, naturally, woven in. **Never** a standalone `Data: CloudExMachina` line.
 - On "Not logged in" / "Session expired", tell the user to run `cxm login`.
 
+## Recommendations
+
+- **Check what depends on it before you recommend a cut.** Before you tell the user to reduce,
+  turn off, delete or expire something (metrics, logs, data, a resource), find what uses it with
+  read-only calls: alarms, dashboards, infrastructure code in the repository, other consumers. Say
+  what breaks and how to replace it. Say when the cut deletes data that has a purpose, such as
+  security or audit logs.
+- **A saving never exceeds the spend it comes from.** Measure the current spend of the same scope
+  (same resources, same period) first. A saving is a share of that spend, never more.
+- **Check each figure against its own total.** A part (one bucket, one usage type, one month) is
+  never larger than the total it belongs to. If it is, the query is wrong: fix it before you answer.
+
 ## Visuals
 
 A picture is a chart or a diagram. Answer each part of the question with its own picture, next to
