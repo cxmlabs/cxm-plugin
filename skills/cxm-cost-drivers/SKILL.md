@@ -63,8 +63,9 @@ The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_
 - **Operation attribution** — **S3 GET vs PUT vs LIST**, or any "which API call costs". Group `costs`
   by `operation` × `usage_type` (`GetObject`, `PutObject`, `ListBucket`, …). `Requests-Tier1` bills
   PUT, COPY, POST and LIST together, so never call Tier1 "PUT": LIST can be most of it. For request
-  cost, keep only the `Requests-` usage types: egress rows also carry `GetObject`, so report egress
-  on its own line. `operation` scans the raw bill: filter on `product_code`, the accounts and the
+  cost, keep only the usage types that contain `Requests-` (operator `contains`: outside us-east-1
+  they carry a region prefix, such as `EUW1-Requests-Tier1`). Egress rows also carry `GetObject`,
+  so report egress on its own line. `operation` scans the raw bill: filter on `product_code`, the accounts and the
   dates, use the `usage_charges_only` segment, and pass `--timeout 300`.
 - **Per-resource** ("by bucket", "which instance") — add `asset_id` to the dimensions (drop the rows
   where it's null or empty). This is how you answer "GET vs PUT **by bucket**" — `operation` ×
