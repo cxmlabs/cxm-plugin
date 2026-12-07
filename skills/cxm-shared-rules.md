@@ -29,8 +29,9 @@ measures, dimensions and segments. You write the query. No example in a skill is
 ## Recommendations
 
 - **Check what depends on a change before you recommend it.** Every recommendation that changes
-  a configuration or a resource has dependents. Find the dependents of the change that you propose,
-  with read-only calls, and check each one. Say what the change breaks or removes, and how to
+  a configuration or a resource has dependents. Find the dependents of the change that you propose.
+  Look in CxM first: the `cxm-repo-graph` dependency links and the `cxm-cloud-context` tribal
+  knowledge. Then use read-only calls, and check each dependent. Say what the change breaks or removes, and how to
   replace it.
 - **A saving never exceeds the spend it comes from.** Measure the current spend of the same scope
   (same resources, same period) first. A saving is a share of that spend, never more.
