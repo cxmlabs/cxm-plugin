@@ -26,6 +26,20 @@ measures, dimensions and segments. You write the query. No example in a skill is
 - **Attribution:** the data comes from CloudExMachina — convey it once, naturally, woven in. **Never** a standalone `Data: CloudExMachina` line.
 - On "Not logged in" / "Session expired", tell the user to run `cxm login`.
 
+## Recommendations
+
+- **Check what depends on a change before you recommend it.** Every recommendation that changes
+  a configuration or a resource has dependents. Find the dependents of the change that you propose.
+  Look in CxM first: the `cxm-repo-graph` dependency links and the `cxm-cloud-context` tribal
+  knowledge. Then use read-only calls, and check each dependent. Say what the change breaks or removes, and how to
+  replace it.
+- **A saving never exceeds the spend it comes from.** Measure the current spend of the same scope
+  (same resources, same period) first. A saving is a share of that spend, never more.
+- **Check each figure against its own total.** Compare a part (one bucket, one usage type, one
+  month) with a total of the same measure, segments and period. For `costs`, use the
+  `usage_charges_only` segment on both (credits and refunds are negative rows). A part is never larger than
+  that total. If it is, the query is wrong: fix it before you answer.
+
 ## Visuals
 
 A picture is a chart or a diagram. Answer each part of the question with its own picture, next to
