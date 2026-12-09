@@ -93,9 +93,8 @@ is zero or negative, never because the estate already holds a lot. State the res
   Drop a group whose buy quantity is 0. Copy the row's `current_od_monthly_usd` onto its line.
   Before you order a line, do "Check the offers and the quantity" on the offer that it orders.
   When the line orders the row's `buy_instance_type` and `engine`, its quantity stays
-  `buy_quantity_floor`. If the price list cannot be read and the line orders the row's
-  `buy_instance_type` and `engine`, keep `buy_quantity_floor` and name the open check in the
-  rationale. For any other offer, give no quantity.
+  `buy_quantity_floor`. If the price list cannot be read, name the open check in the rationale,
+  and give no quantity for any other offer.
 - Drop a Reserved group whose gross savings are below $50/mo: the purchase effort outweighs the
   saving. Drop a group whose low `seasonal_trough_ratio` or high `single_month_divergence_ratio`
   marks a seasonal or draining fleet: a reservation strands on a shrinking pool. Name each dropped
@@ -154,8 +153,8 @@ Do these checks for each offer, in a buy line or in code.
    `/offers/v1.0/aws/<service code>/current/<region>/index.csv`. Some families have no Redis
    reservation in some regions (r8g, m8g, c8gn and i8ge in us-east-1). Where the offer is not sold,
    use an offer that is sold and covers the usage, or leave the usage on demand. If the price list
-   cannot be read, print `unmeasured` and the error, and give no ranking. Give no quantity for an offer
-   that differs from the row; a buy line on the row's offer keeps its quantity (Step 3).
+   cannot be read, print `unmeasured` and the error, give no ranking, and give no quantity for an
+   offer that differs from the row. A buy line on the row's offer keeps its quantity (Step 3).
 
 ## Answer shape
 
