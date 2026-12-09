@@ -93,8 +93,8 @@ is zero or negative, never because the estate already holds a lot. State the res
   Drop a group whose buy quantity is 0. Copy the row's `current_od_monthly_usd` onto its line.
   Before you order a line, do "Check the offers and the quantity" on the offer that it orders.
   When the line orders the row's `buy_instance_type` and `engine`, it keeps the row's quantity
-  (`buy_quantity_floor` or `buy_quantity_breakeven`). If the price list cannot be read, name the open check in the rationale,
-  and give no quantity for any other offer.
+  (`buy_quantity_floor` or `buy_quantity_breakeven`). If the price list cannot be read, name the
+  open check in the rationale, and give no quantity for any other offer.
 - Drop a Reserved group whose gross savings are below $50/mo: the purchase effort outweighs the
   saving. Drop a group whose low `seasonal_trough_ratio` or high `single_month_divergence_ratio`
   marks a seasonal or draining fleet: a reservation strands on a shrinking pool. Name each dropped
