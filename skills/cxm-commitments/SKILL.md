@@ -92,8 +92,8 @@ is zero or negative, never because the estate already holds a lot. State the res
   `buy_instance_type`. Never use `reserve_quantity_*` as a quantity — it counts normalized units.
   Drop a group whose buy quantity is 0. Copy the row's `current_od_monthly_usd` onto its line.
   Before you order a line, do "Check the offers and the quantity" on the offer that it orders.
-  When the line orders the row's `buy_instance_type` and `engine`, its quantity stays
-  `buy_quantity_floor`. If the price list cannot be read, name the open check in the rationale,
+  When the line orders the row's `buy_instance_type` and `engine`, it keeps the row's quantity
+  (`buy_quantity_floor` or `buy_quantity_breakeven`). If the price list cannot be read, name the open check in the rationale,
   and give no quantity for any other offer.
 - Drop a Reserved group whose gross savings are below $50/mo: the purchase effort outweighs the
   saving. Drop a group whose low `seasonal_trough_ratio` or high `single_month_divergence_ratio`
@@ -142,8 +142,8 @@ Do these checks for each offer, in a buy line or in code.
    term) ÷ units that one purchase supplies`. Read the units for the size and the engine
    (`Normalization Size Factor` in the price list): one cache.r7g.large supplies 4 units as Redis
    and 3.2 on another engine. Read in the service documentation which usage each offer covers. A
-   Redis reservation also covers that other engine; a reservation for the other engine does not cover
-   Redis. At an equal price per unit, prefer the wider coverage.
+   Redis reservation also covers that other engine. A reservation for the other engine does not
+   cover Redis. At an equal price per unit, prefer the wider coverage.
 2. **Compute the quantity in the units of the node ordered.** `quantity = floor(net demand in units
    ÷ units of one node of the offer ordered)`. A quantity computed for 3.2-unit nodes and ordered
    as 4-unit Redis nodes over-buys by 25 %. Print `quantity × units` beside the net demand.
@@ -167,7 +167,8 @@ Do these checks for each offer, in a buy line or in code.
 ## Guardrails
 
 - Read-only: never call write endpoints.
-- Copy the platform's figures; do not recompute them, except in "Check the offers and the quantity", for an offer that differs from the row.
+- Copy the platform's figures. Do not recompute them, except in "Check the offers and the
+  quantity", for an offer that differs from the row.
   Net them against holdings, but never restate a savings, rate, or floor the queries did not report.
   All savings are gross (pre-EDP).
 - Frame the output as loss avoided, in console dollars. Every dollar must trace to a line in the
