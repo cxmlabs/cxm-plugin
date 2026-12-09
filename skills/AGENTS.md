@@ -18,8 +18,6 @@ through the plugin root and Codex through `"skills": "./skills/"` in
 - A skill reaches live data by shelling out to `cxm`, never by writing a hostname. The hosts all
   derive from the one base URL stored at setup; the structural test refuses a hostname anywhere
   but `src/lib/urls.js` and `src/lib/prompt.js`.
-  One exception: check 3 of `cxm-commitments` reads the public AWS price list, because the
-  `cxm` list-price route returns no Reserved offer, term or payment option.
 - Adding a skill needs no index edit. `cxm init` lists this directory, and the two plugin
   manifests point at it.
 
@@ -42,3 +40,6 @@ through the plugin root and Codex through `"skills": "./skills/"` in
   `## ` section of the shared file back in.
 - The file name carries the `cxm-` prefix because `cxm init` copies every entry of `skills/` into
   the user's skills folder and replaces an entry with the same name.
+- A skill reaches live data through `cxm`, never through a hostname. One exception: check 3 of
+  `cxm-commitments` reads the public AWS price list, because the `cxm` list-price route returns no
+  Reserved offer, term or payment option.
