@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Refreshes test/fixtures/cxm-schema.json from the backend, for the datasets the skills name.
 // Run: node scripts/schema-snapshot.mjs (needs a `cxm` session). The test reads the extractor below.
-import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireSession } from '../src/lib/config.js';
+import { schemaView } from '../src/lib/datasets.js';
+import { cubeMeta } from '../src/lib/http.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const SNAPSHOT = join(root, 'test', 'fixtures', 'cxm-schema.json');
@@ -31,7 +33,6 @@ export function skillMembers(files = skillFiles()) {
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const where = relative(root, file);
-    const roles = new Map();
     for (const m of text.matchAll(/cxm analytics query '(\{[^']*)'/g)) {
       let query;
       try {
@@ -40,7 +41,7 @@ export function skillMembers(files = skillFiles()) {
         found.push({ file: where, line: lineOf(text, m.index), error: 'query is not JSON' });
         continue;
       }
-      const at = (name, role) => roles.set(`${m.index}:${name}`, { name, role, line: lineOf(text, m.index) });
+      const at = (name, role) => found.push({ file: where, name, role, line: lineOf(text, m.index) });
       for (const n of query.measures ?? []) at(n, 'measure');
       for (const n of query.dimensions ?? []) at(n, 'dimension');
       for (const n of query.segments ?? []) at(n, 'segment');
@@ -48,8 +49,6 @@ export function skillMembers(files = skillFiles()) {
       for (const n of Object.keys(query.order ?? {})) at(n, 'member');
       const walk = (f) => (f.member ? at(f.member, 'member') : [...(f.or ?? []), ...(f.and ?? [])].forEach(walk));
       (query.filters ?? []).forEach(walk);
-      for (const r of roles.values()) found.push({ file: where, ...r });
-      roles.clear();
     }
     const prose = text.replace(/cxm analytics query '[^']*'/g, (q) => q.replace(/[^\n]/g, ' '));
     for (const m of prose.matchAll(/\b([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\b/g)) {
@@ -60,32 +59,40 @@ export function skillMembers(files = skillFiles()) {
   return found;
 }
 
-function refresh() {
+async function refresh() {
   const named = new Set(skillMembers().filter((m) => m.name).map((m) => m.name));
   const datasets = [...new Set([...named].map((n) => n.split('.')[0]))].sort();
-  const cxm = join(root, 'bin', 'cxm.js');
+  let cubes;
+  try {
+    cubes = await cubeMeta(await requireSession());
+  } catch (error) {
+    console.error(`schema fetch failed: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
   const snapshot = {};
   const missing = [];
   for (const dataset of datasets) {
     let schema;
     try {
-      schema = JSON.parse(execFileSync(process.execPath, [cxm, 'analytics', 'schema', dataset], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })).schema;
+      schema = schemaView(cubes, dataset).schema;
     } catch {
       schema = null;
     }
-    // The CLI falls back to a substring match; only an exact name is the dataset.
+    // The view falls back to a substring match; only an exact name is the dataset.
     const exact = [].concat(schema ?? []).find((s) => s.dataset === dataset);
     if (!exact) { missing.push(dataset); continue; }
     // Segments only when a skill names them: a segment list carries words the structure test refuses.
     const names = (list) => list.map((f) => ({ name: f.name.slice(dataset.length + 1), type: f.type }));
     snapshot[dataset] = { measures: names(exact.measures), dimensions: names(exact.dimensions), segments: names(exact.segments).map((s) => s.name).filter((s) => named.has(`${dataset}.${s}`)) };
   }
-  writeFileSync(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`);
-  console.log(`wrote ${Object.keys(snapshot).length} datasets to ${relative(root, SNAPSHOT)}`);
   if (missing.length) {
     console.error(`not in the schema: ${missing.join(', ')}`);
     process.exitCode = 1;
+    return;
   }
+  writeFileSync(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`);
+  console.log(`wrote ${Object.keys(snapshot).length} datasets to ${relative(root, SNAPSHOT)}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) refresh();
+if (process.argv[1] === fileURLToPath(import.meta.url)) await refresh();
