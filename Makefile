@@ -1,12 +1,13 @@
 # Release helpers. package.json holds the version. A release runs in CI: prepare-release.yml
 # bumps it on a branch and opens the PR (main is protected); merging it runs tag-release.yml,
 # which tags the version and starts release.yml.
-.PHONY: help test validate patch minor major version
+.PHONY: help test validate schema patch minor major version
 
 help:
 	@echo "make patch|minor|major   start prepare-release in CI: it links the version-bump PR to open"
 	@echo "make validate            validate the plugin + marketplace manifests"
 	@echo "make test                run the test suite"
+	@echo "make schema              refresh the schema snapshot of the datasets the skills name (needs a cxm session)"
 	@echo "make version             show the current version"
 
 version:
@@ -14,6 +15,10 @@ version:
 
 test:
 	node --test
+
+# Reads the live schema; the skill-schema test then checks every skill field against it.
+schema:
+	node scripts/schema-snapshot.mjs
 
 # validate-manifests.mjs is the gate, and it checks both harnesses' manifests with no
 # agent installed. `claude plugin validate` is an extra opinion when that CLI happens to
