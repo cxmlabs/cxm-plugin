@@ -2,7 +2,9 @@
 // The snapshot is test/fixtures/cxm-schema.json; refresh it with: node scripts/schema-snapshot.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { SNAPSHOT, skillMembers } from '../scripts/schema-snapshot.mjs';
 
 const schema = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
@@ -47,4 +49,10 @@ test('the defect check refuses a wrong placement', () => {
   assert.equal(defect({ name: `${dataset}.${cube.dimensions[0].name}`, role: 'measure' }), 'is not a measure');
   assert.match(defect({ name: `${dataset}.no_such_field`, role: 'member' }), /has no field/);
   assert.match(defect({ name: 'no_such_dataset.x', role: 'member' }), /not in the schema/);
+});
+
+test('the extractor reads array order and dimension filters', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'skill-')), 'SKILL.md');
+  writeFileSync(file, `cxm analytics query '{"order":[["a.x","desc"]],"filters":[{"dimension":"b.y","operator":"set"}]}'\n`);
+  assert.deepEqual(skillMembers([file]).map((m) => m.name).sort(), ['a.x', 'b.y']);
 });

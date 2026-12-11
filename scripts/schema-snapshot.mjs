@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Refreshes test/fixtures/cxm-schema.json from the backend, for the datasets the skills name.
 // Run: node scripts/schema-snapshot.mjs (needs a `cxm` session). The test reads the extractor below.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireSession } from '../src/lib/config.js';
@@ -46,8 +46,8 @@ export function skillMembers(files = skillFiles()) {
       for (const n of query.dimensions ?? []) at(n, 'dimension');
       for (const n of query.segments ?? []) at(n, 'segment');
       for (const t of query.timeDimensions ?? []) at(t.dimension, 'time');
-      for (const n of Object.keys(query.order ?? {})) at(n, 'member');
-      const walk = (f) => (f.member ? at(f.member, 'member') : [...(f.or ?? []), ...(f.and ?? [])].forEach(walk));
+      for (const n of Array.isArray(query.order) ? query.order.map(([n]) => n) : Object.keys(query.order ?? {})) at(n, 'member');
+      const walk = (f) => (f.member ?? f.dimension ? at(f.member ?? f.dimension, 'member') : [...(f.or ?? []), ...(f.and ?? [])].forEach(walk));
       (query.filters ?? []).forEach(walk);
     }
     const prose = text.replace(/cxm analytics query '[^']*'/g, (q) => q.replace(/[^\n]/g, ' '));
@@ -95,4 +95,5 @@ async function refresh() {
   console.log(`wrote ${Object.keys(snapshot).length} datasets to ${relative(root, SNAPSHOT)}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await refresh();
+// Compare real paths: a symlinked checkout path (macOS /tmp) must still run the refresh.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await refresh();
