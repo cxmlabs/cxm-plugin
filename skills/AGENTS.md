@@ -40,3 +40,6 @@ through the plugin root and Codex through `"skills": "./skills/"` in
   `## ` section of the shared file back in.
 - The file name carries the `cxm-` prefix because `cxm init` copies every entry of `skills/` into
   the user's skills folder and replaces an entry with the same name.
+- A skill reaches live data through `cxm`, never through a hostname. One exception: check 3 of
+  `cxm-commitments` reads the public AWS price list, because the `cxm` list-price route returns no
+  Reserved offer, term or payment option.
