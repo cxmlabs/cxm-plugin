@@ -792,59 +792,7 @@
       }
     ],
     "segments": [
-      "usage_charges_only",
-      "on_demand_only",
-      "committed_only",
-      "aws_acm",
-      "aws_appsync",
-      "aws_elasticloadbalancing",
-      "aws_route53",
-      "aws_eventbridge",
-      "aws_app_runner",
-      "aws_batch",
-      "aws_lightsail",
-      "aws_step_functions",
-      "aws_backup",
-      "aws_efs",
-      "aws_fsx",
-      "aws_storage_gateway",
-      "aws_transfer",
-      "aws_documentdb",
-      "aws_memorydb",
-      "aws_neptune",
-      "aws_timestream",
-      "aws_comprehend",
-      "aws_rekognition",
-      "aws_textract",
-      "aws_kinesis",
-      "aws_mq",
-      "aws_msk",
-      "aws_ses",
-      "aws_sns",
-      "aws_sqs",
-      "aws_cloudtrail",
-      "aws_config",
-      "aws_systems_manager",
-      "aws_appconfig",
-      "aws_xray",
-      "aws_athena",
-      "aws_emr",
-      "aws_glue",
-      "aws_guardduty",
-      "aws_inspector",
-      "aws_kms",
-      "aws_network_firewall",
-      "aws_secrets_manager",
-      "aws_security_hub",
-      "aws_shield",
-      "aws_waf",
-      "aws_appstream",
-      "aws_workspaces",
-      "aws_ivs",
-      "aws_mediaconvert",
-      "aws_medialive",
-      "aws_mediapackage",
-      "scoped_accounts_only"
+      "usage_charges_only"
     ]
   },
   "cur_reach": {
@@ -1092,12 +1040,7 @@
         "type": "string"
       }
     ],
-    "segments": [
-      "scoped_accounts_only",
-      "usage_charges_only",
-      "arm64_only",
-      "duration_only"
-    ]
+    "segments": []
   },
   "metrics_aws_elbv2_load_balancers": {
     "measures": [

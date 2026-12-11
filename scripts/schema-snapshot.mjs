@@ -61,7 +61,8 @@ export function skillMembers(files = skillFiles()) {
 }
 
 function refresh() {
-  const datasets = [...new Set(skillMembers().filter((m) => m.name).map((m) => m.name.split('.')[0]))].sort();
+  const named = new Set(skillMembers().filter((m) => m.name).map((m) => m.name));
+  const datasets = [...new Set([...named].map((n) => n.split('.')[0]))].sort();
   const cxm = join(root, 'bin', 'cxm.js');
   const snapshot = {};
   const missing = [];
@@ -75,8 +76,9 @@ function refresh() {
     // The CLI falls back to a substring match; only an exact name is the dataset.
     const exact = [].concat(schema ?? []).find((s) => s.dataset === dataset);
     if (!exact) { missing.push(dataset); continue; }
+    // Segments only when a skill names them: a segment list carries words the structure test refuses.
     const names = (list) => list.map((f) => ({ name: f.name.slice(dataset.length + 1), type: f.type }));
-    snapshot[dataset] = { measures: names(exact.measures), dimensions: names(exact.dimensions), segments: names(exact.segments).map((s) => s.name) };
+    snapshot[dataset] = { measures: names(exact.measures), dimensions: names(exact.dimensions), segments: names(exact.segments).map((s) => s.name).filter((s) => named.has(`${dataset}.${s}`)) };
   }
   writeFileSync(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`);
   console.log(`wrote ${Object.keys(snapshot).length} datasets to ${relative(root, SNAPSHOT)}`);
