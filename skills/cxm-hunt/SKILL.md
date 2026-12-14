@@ -8,7 +8,7 @@ description: Use when the user wants to actively hunt for NEW cost-saving opport
 **Read `../cxm-shared-rules.md` first** (the path is relative to this skill's base directory).
 It holds how to query CXM and how to answer, for every CXM skill. Follow it in every answer.
 
-The user has direct access to their cloud (aws CLI, metrics, repos). Combine that with CXM's data
+The user has direct access to their cloud (`aws` or `gcloud` CLI, metrics, repos). Combine that with CXM's data
 to find waste the automated detectors missed, then offer to track it.
 
 1. **Start from CXM's picture** so you don't repeat known findings:
@@ -19,9 +19,18 @@ to find waste the automated detectors missed, then offer to track it.
    - `aws` CLI to inspect the actual resources (idle instances, unattached EBS/EIP, old snapshots,
      over-provisioned RDS, empty load balancers, gp2-vs-gp3, prev-gen families, oversized nodegroups).
    - CloudWatch metrics for utilization (CPU/mem/IOPS/network) to prove idle/oversized.
+   - For Google Cloud Platform, use the `gcloud` CLI instead of `aws`:
+     - stopped or idle VMs: `gcloud compute instances list`
+     - unattached disks: `gcloud compute disks list --filter="-users:*"`
+     - reserved addresses in no use: `gcloud compute addresses list --filter="status=RESERVED"`
+     - old snapshots: `gcloud compute snapshots list`
+     - Cloud Monitoring for utilization (CPU/mem/disk/network), to prove idle/oversized.
    - Their repos to see if a resource is even referenced anymore.
 3. **Price the waste and the fix** with `cxm price` (current cost vs the cheaper target) so every
-   finding has a $/mo number.
+   finding has a $/mo number. `cxm price` prices AWS only. Price a Google Cloud Platform finding from
+   its billed cost over the last 30 days: query `costs` with `costs.cloud_provider_id` equal to `gcp`,
+   the segment `costs.usage_charges_only`, and `costs.asset_id` equal to its full resource name. That
+   cost is the monthly saving of a delete or a stop.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
 
