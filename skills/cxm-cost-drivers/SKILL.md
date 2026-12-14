@@ -49,8 +49,11 @@ service with its delta and % move. If the ask is "show me" a breakdown, a chart-
 bare table.
 
 The command returns `{ organization, rows }`, one row per provider and service with its unblended
-cost. When the rows hold more than one `cloud_provider_id` (`aws`, `gcp`), show one ranked list per
-provider. Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
+cost. Credits net a Google Cloud Platform service to about 0, so its rows can fall out of the 10 rows.
+After the query, list the providers: query `spend_by_service.cloud_provider_id` as the only dimension,
+with no limit. When the list holds more than one provider, run the query above once for each provider,
+with a `spend_by_service.cloud_provider_id` equals filter. Show one ranked list per provider. When `gcp`
+is in the list, also run the query of **Google Cloud Platform: cost before credits**. Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
 data to **CloudExMachina**.
 
 ## Google Cloud Platform: cost before credits
@@ -59,7 +62,7 @@ Google Cloud Platform credits net its cost of a month to about 0. For example, a
 net to -0.02 USD for 20,881.86 USD of usage. So `spend_by_service.sum_current_unblended_cost` hides
 the usage of a Google Cloud Platform organization. For its cost **before credits**, query `costs`
 with `costs.cloud_provider_id` equal to `gcp` and `costs.line_item_type` not equal to `Credit`.
-Show the credits on their own line: run the same query with `line_item_type` equal to `Credit`.
+Show the credits on their own line: run the same query with `line_item_type` equal to `Credit` and no dimensions, which gives one total.
 For its **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
 
 ```bash
@@ -110,9 +113,9 @@ The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_
   billing account id, replace each `-` with `_`. Sum `cost`, group by `service.description` or
   `sku.description`, and filter on `invoice.month = 'YYYYMM'`:
   ```bash
-  bq query --use_legacy_sql=false 'SELECT service.description AS service, SUM(cost) AS cost
+  bq query --use_legacy_sql=false 'SELECT service.description AS service_name, SUM(cost) AS total_cost
     FROM `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`
-    WHERE invoice.month = "202611" GROUP BY service ORDER BY cost DESC'
+    WHERE invoice.month = "202611" GROUP BY service_name ORDER BY total_cost DESC'
   ```
 
 Rule: run the query that actually answers what was asked; defer only the genuinely expensive or

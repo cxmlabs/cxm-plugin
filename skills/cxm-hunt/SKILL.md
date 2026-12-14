@@ -20,6 +20,8 @@ to find waste the automated detectors missed, then offer to track it.
      over-provisioned RDS, empty load balancers, gp2-vs-gp3, prev-gen families, oversized nodegroups).
    - CloudWatch metrics for utilization (CPU/mem/IOPS/network) to prove idle/oversized.
    - For Google Cloud Platform, use the `gcloud` CLI instead of `aws`:
+     - run each command once for each project, with `--project <id>`. Take the projects from the top
+       `costs.account_id` values of `gcp`, or from `gcloud projects list --format="value(projectId)"`.
      - stopped or idle VMs: `gcloud compute instances list`
      - unattached disks: `gcloud compute disks list --filter="-users:*"`
      - reserved addresses in no use: `gcloud compute addresses list --filter="status=RESERVED"`
@@ -29,8 +31,11 @@ to find waste the automated detectors missed, then offer to track it.
 3. **Price the waste and the fix** with `cxm price` (current cost vs the cheaper target) so every
    finding has a $/mo number. `cxm price` prices AWS only. Price a Google Cloud Platform finding from
    its billed cost over the last 30 days: query `costs` with `costs.cloud_provider_id` equal to `gcp`,
-   the segment `costs.usage_charges_only`, and `costs.asset_id` equal to its full resource name. That
-   cost is the monthly saving of a delete or a stop.
+   the segment `costs.usage_charges_only`, and `costs.asset_id` equal to its full resource name:
+   `//compute.googleapis.com/projects/<project>/zones/<zone>/<instances|disks>/<name>`, or
+   `regions/<region>/addresses/<name>`, or `global/snapshots/<name>`. Never use the `selfLink` URL.
+   When the filter returns no row, take the exact value from `assets.arn` (`cloud_provider_id` equal
+   to `gcp`, `arn` contains `/<name>`) before you price the finding at 0. That cost is the monthly saving of a delete or a stop.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
 
