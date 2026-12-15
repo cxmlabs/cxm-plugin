@@ -30,3 +30,28 @@ test('nudge mentions the instances or is empty', () => {
   assert.match(n, /m5\.large/);
   assert.match(n, /cxm price/);
 });
+
+const GCE = `
+resource "google_compute_instance" "web" {
+  machine_type = "e2-standard-4"
+  zone         = "us-central1-a"
+}
+`;
+
+test('scan finds a Google Cloud Platform machine type and the region of its zone', () => {
+  const scan = scanTerraform(GCE);
+  assert.deepEqual(scan.instances, [{ service: 'gce', instanceType: 'e2-standard-4' }]);
+  assert.equal(scan.region, 'us-central1');
+  assert.match(nudgeText(scan), /cxm price --service gce --instance-type e2-standard-4 --region us-central1/);
+});
+
+test('an explicit region wins over a zone, and a zone with no machine type gives no region', () => {
+  assert.equal(scanTerraform(`${GCE}\nregion = "europe-west1"`).region, 'europe-west1');
+  assert.equal(scanTerraform('zone = "us-central1-a"').region, null);
+});
+
+test('the AWS availability_zone key gives no region', () => {
+  const scan = scanTerraform('resource "aws_instance" "a" {\n  instance_type = "m5.large"\n  availability_zone = "eu-west-3a"\n}');
+  assert.equal(scan.region, null);
+  assert.match(nudgeText(scan), /--region <region>/);
+});
