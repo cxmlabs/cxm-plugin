@@ -22,10 +22,7 @@ export function priceSpec(argv) {
   };
 }
 
-function printResult(config, spec, summary, noRate) {
-  const out = summary ? { source: 'CloudExMachina', organization: config.organizationId, spec, ...summary } : { source: 'CloudExMachina', spec, ...noRate };
-  console.log(JSON.stringify(out, null, 2));
-}
+const show = (out) => console.log(JSON.stringify(out, null, 2));
 
 async function priceGcp(config, spec) {
   const query = buildGcpMachineTypeQuery(spec);
@@ -34,13 +31,18 @@ async function priceGcp(config, spec) {
     rows = await cubeLoad(config, query, { maxWaitMs: 60000 });
   } catch (error) {
     if (!isMissingGcpPricing(error)) throw error;
-    printResult(config, spec, null, { result: 'no_gcp_datasource', hint: 'Google Cloud Platform prices need a connected Google Cloud Platform datasource.' });
-    return;
+    return show({ source: 'CloudExMachina', spec, result: 'no_gcp_datasource', hint: 'Google Cloud Platform prices need a connected Google Cloud Platform datasource.' });
   }
-  printResult(config, spec, summarizeGcpMachineType(rows), {
-    result: 'no_rate_found',
-    hint: 'Check --instance-type and --region (a region such as us-central1, not a zone). gce covers the predefined E2, N1, N2 and N2D machine types.',
-  });
+  const summary = summarizeGcpMachineType(rows);
+  if (!summary) {
+    return show({
+      source: 'CloudExMachina',
+      spec,
+      result: 'no_rate_found',
+      hint: 'Check --instance-type and --region (a region such as us-central1, not a zone). gce covers the predefined E2, N1, N2 and N2D machine types.',
+    });
+  }
+  show({ source: 'CloudExMachina', organization: config.organizationId, spec, ...summary });
 }
 
 export async function price(argv) {
