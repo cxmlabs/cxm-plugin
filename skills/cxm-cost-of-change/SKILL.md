@@ -19,9 +19,11 @@ Step 6 replaces its answer style and its visuals for the result of a code change
    cxm price --service ec2 --instance-type m5.large --region eu-west-3
    cxm price --service rds --instance-type db.r5.large --region us-east-1 --engine PostgreSQL --deployment Multi-AZ
    cxm price --service elasticache --instance-type cache.r6g.large --region eu-west-1 --engine redis
+   cxm price --service gce --instance-type e2-standard-4 --region us-central1
    ```
    The output has three layers: `on_demand_list`, `committed_1yr` and `committed_3yr`. Each holds `hourly_usd`, `monthly_usd` and `savings_vs_on_demand_pct`.
-3. Report the layers:
+   `gce` covers the predefined E2, N1, N2 and N2D machine types. In Terraform the machine type is `machine_type`, and the region is the `zone` without its last part. It takes no `--count` and no `--hours`: multiply `hourly_usd`, as `measurement.md` says. Its committed layers are null.
+3. Report the layers. The discount-rate route and `commitment_this_month_kpi` apply to AWS only; for `gce`, report the list price only:
    - **On-demand (list):** the upper bound.
    - **If committed:** the 1-year and 3-year rates.
    - **Effective today:** read the discount of the usage account that will run the resource with the discount-rate route ("Pricing routes").
