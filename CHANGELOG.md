@@ -6,7 +6,7 @@ fixes, including security fixes.
 
 ## Unreleased
 
-- `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count` and no `--hours`. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
+- `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count`, `--hours`, `--os`, `--engine`, `--deployment` or `--tenancy`. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
 - Cost hook after a Terraform edit: it finds the `machine_type` of a Google Cloud Platform resource, takes its region from `zone`, and gives the `cxm price --service gce` command. The example command is now `cxm price --service <service> --instance-type <type> --region <region>`, with the region the scan found.
 - `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
   It prints what moves and, apart, what might move after the merge.
