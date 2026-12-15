@@ -22,7 +22,7 @@ Step 6 replaces its answer style and its visuals for the result of a code change
    cxm price --service gce --instance-type e2-standard-4 --region us-central1
    ```
    The output has three layers: `on_demand_list`, `committed_1yr` and `committed_3yr`. Each holds `hourly_usd`, `monthly_usd` and `savings_vs_on_demand_pct`.
-   `gce` covers the predefined E2, N1, N2 and N2D machine types. In Terraform the machine type is `machine_type`, and the region is the `zone` without its last part. `gce` takes no `--count` and no `--hours`: multiply `hourly_usd`, as `measurement.md` says. The committed layers of `gce` are null. For a line of a code change, `hourly_usd` is its list rate (grade A, kind `dataset`), although the rate map has no row for it.
+   `gce` covers the predefined E2, N1, N2 and N2D types (Terraform `machine_type`; the region is the `zone` without its last part). `gce` takes none of `--count`, `--hours`, `--os`, `--engine`, `--deployment` and `--tenancy`: multiply `hourly_usd`, as `measurement.md` says. The committed layers of `gce` are null. For a line of a code change, `hourly_usd` is its list rate (grade A, kind `dataset`), although the rate map has no row. For N1, N2 and N2D it is a ceiling, because sustained use discounts can lower the cost; E2 gets none. Add a `doubt` that says so.
 3. Report the layers. The discount-rate route and `commitment_this_month_kpi` apply to AWS only; for `gce`, report the list price only:
    - **On-demand (list):** the upper bound.
    - **If committed:** the 1-year and 3-year rates.

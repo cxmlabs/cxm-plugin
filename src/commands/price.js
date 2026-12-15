@@ -50,7 +50,7 @@ export async function price(argv) {
   const spec = priceSpec(argv);
   if (String(spec.service).toLowerCase() === 'gce') return priceGcp(config, spec);
 
-  const { count: countFlag, hours: hoursFlag, ...awsSpec } = spec; // the AWS output has never carried them
+  const { count: countFlag, hours: hoursFlag, ...awsSpec } = spec; // the AWS `spec` has never carried them; the output still has `count` and `hours`
   const count = Number(countFlag ?? 1);
   const hours = Number(hoursFlag ?? 730);
 
