@@ -11,6 +11,8 @@ export function buildGcpMachineTypeQuery(spec) {
   if (spec.count !== undefined || spec.hours !== undefined) {
     throw new Error('price requires --count and --hours to be left out for gce; multiply hourly_usd');
   }
+  const ignored = ['os', 'engine', 'deployment', 'tenancy'].filter((k) => spec[k] !== undefined);
+  if (ignored.length) throw new Error(`price requires ${ignored.map((k) => `--${k}`).join(', ')} to be left out for gce; the rate covers vCPU and memory only`);
   return {
     dimensions: ['hourly_rate_usd', 'monthly_rate_usd', 'billed_vcpus', 'memory_gib'].map((d) => `${VIEW}.${d}`),
     filters: [eq('machine_type', spec.instanceType), eq('region', spec.region)],

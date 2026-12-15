@@ -80,6 +80,10 @@ test('the no-diff path reads measurement.md, and each section that Price a resou
   for (const [, name] of section(skillOnly, '## Price a resource').matchAll(/"([A-Z][^"]+)"/g)) assert.ok(headings.includes(name), `no heading "${name}"`);
 });
 
+test('Price a resource gives a code-change line its list rate although the rate map has no row', () => {
+  assert.match(section(skillOnly, '## Price a resource'), /although the rate map has no row/);
+});
+
 test('the shared rules name a structured result, not a pull request body', () => {
   const shared = readFileSync(new URL('../skills/cxm-shared-rules.md', import.meta.url), 'utf8');
   assert.ok(shared.includes('Exception for a structured result or a document that a caller publishes'));

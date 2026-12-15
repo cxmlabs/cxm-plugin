@@ -60,7 +60,7 @@ Data. Read the schema, then write your own query.
 Everything else
   price --service <ec2|rds|elasticache|gce> --instance-type <t> --region <r>
         [--os/--engine/--deployment/--count/--hours]
-                                                On-demand and committed rates for one resource
+                                                On-demand and committed rates for one resource (gce: on-demand only, no optional flags)
   context '<query>' [--limit n] [--category c]  Search the cloud map
   context --pages | --page <path>               List the pages, or read one
   resolve --arn <a> | --address <tf> [--repo r] Identity, cost, owner repository and opportunities

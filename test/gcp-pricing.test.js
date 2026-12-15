@@ -63,3 +63,12 @@ test('price reads --count and --hours as raw flag values', () => {
   assert.equal(priceSpec([]).count, undefined);
   assert.equal(priceSpec([]).hours, undefined);
 });
+
+test('gce refuses --os and --tenancy, which its rate does not hold', () => {
+  for (const extra of [{ os: 'Windows' }, { tenancy: 'Dedicated' }]) {
+    assert.throws(
+      () => buildGcpMachineTypeQuery({ ...spec, ...extra }),
+      (e) => /price requires --\w+ to be left out for gce/.test(e.message) && classifyError(e) === 'bad_input',
+    );
+  }
+});
