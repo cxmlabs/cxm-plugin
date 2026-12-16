@@ -81,6 +81,7 @@ test('register keeps the datasource id when the check call fails', async (t) => 
   assert.equal(seen.out[0].datasource_id, 'ds1');
   assert.equal(seen.out[0].check, 'failed');
   assert.equal(seen.out[0].details.errors.length, 1);
+  assert.deepEqual(seen.out[0].details.warnings, []);
   assert.equal(process.exitCode, 1);
 });
 
@@ -94,6 +95,7 @@ test('register reports a failed discovery or one without a cost export as a fail
     assert.equal(process.exitCode, 1);
     assert.equal(seen.out[0].check, 'failed');
     assert.equal(seen.out[0].details.errors.length, 1);
+    assert.deepEqual(seen.out[0].details.warnings, []);
     assert.equal(seen.calls.some((c) => c.key === 'POST /datasources/'), false);
     t.mock.restoreAll();
     process.exitCode = undefined;

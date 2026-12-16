@@ -28,6 +28,11 @@ function requireAws(argv) {
 
 const print = (value) => console.log(JSON.stringify(value, null, 2));
 
+function printCheck(datasourceId, { valid = false, errors, warnings }) {
+  print({ datasource_id: datasourceId, check: valid ? 'passed' : 'failed', details: { errors: errors ?? [], warnings: warnings ?? [] } });
+  if (!valid) process.exitCode = 1;
+}
+
 // A role without the permission gets 403, or 404 when the API does not show the route to that role.
 function refused(err) {
   if (err.code !== 'MFA_REQUIRED' && (err.status === 403 || err.status === 404)) {
@@ -65,15 +70,13 @@ export async function connectRegister(argv) {
     throw refused(err);
   }
   if (!discovery.success) {
-    print({ datasource_id: null, check: 'failed', details: { errors: [discovery.error?.message ?? 'Discovery failed.'], warnings: [] } });
-    process.exitCode = 1;
+    printCheck(null, { errors: [discovery.error?.message ?? 'Discovery failed.'] });
     return;
   }
 
   const found = discovery.discovered_data;
   if (!found?.cur_report?.bucket_name || !found.cur_report.file_format) {
-    print({ datasource_id: null, check: 'failed', details: { errors: ['No cost export found. Pass --cur-bucket <bucket> of an hourly export with resource IDs.'] } });
-    process.exitCode = 1;
+    printCheck(null, { errors: ['No cost export found. Pass --cur-bucket <bucket> of an hourly export with resource IDs.'] });
     return;
   }
   const awsConfig = awsDatasourceConfig({ accountId, prefix, lone, found });
@@ -92,8 +95,7 @@ export async function connectRegister(argv) {
     // The datasource exists now, so the output keeps its id when the check call fails.
     check = { valid: false, errors: [err.message] };
   }
-  print({ datasource_id: created.id, check: check.valid ? 'passed' : 'failed', details: { errors: check.errors, warnings: check.warnings } });
-  if (!check.valid) process.exitCode = 1;
+  printCheck(created.id, check);
 }
 
 export async function connectOpen(argv, openUrl = openBrowser) {
