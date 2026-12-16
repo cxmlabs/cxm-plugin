@@ -71,6 +71,11 @@ export async function connectRegister(argv) {
   }
 
   const found = discovery.discovered_data;
+  if (!found?.cur_report?.bucket_name || !found.cur_report.file_format) {
+    print({ datasource_id: null, check: 'failed', details: { errors: ['No cost export found. Pass --cur-bucket <bucket> of an hourly export with resource IDs.'] } });
+    process.exitCode = 1;
+    return;
+  }
   const awsConfig = awsDatasourceConfig({ accountId, prefix, lone, found });
 
   let created;
