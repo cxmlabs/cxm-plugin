@@ -42,7 +42,7 @@ A connection that exists but fails its check stays in the plan as "repair".
 
 ## 4. Show the plan and ask for "yes"
 
-Show a short list: each source to connect, and how (Terraform in a folder, CloudFormation, or a browser page).
+Show a short list: each source to connect, and how (Terraform in a folder, or a browser page).
 Ask: "Connect these? (yes/no)". Continue only on an explicit "yes". On any other answer, change nothing.
 
 ## 5. Connect

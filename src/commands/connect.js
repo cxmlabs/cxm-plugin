@@ -1,4 +1,5 @@
 import { openBrowser } from '../lib/browser.js';
+import { awsDatasourceConfig } from '../lib/aws-connect.js';
 import { requireSession } from '../lib/config.js';
 import { orgApi } from '../lib/http.js';
 import { deriveHosts } from '../lib/urls.js';
@@ -57,36 +58,15 @@ export async function connectRegister(argv) {
   }
 
   const found = discovery.discovered_data;
-  const role = (name) => `arn:aws:iam::${accountId}:role/${prefix}-${name}`;
-  const base = {
-    type: 'aws',
-    asset_crawler_role_name: `${prefix}-asset-crawler`,
-    aws_organization_crawler_role_arn: role('organization-crawler'),
-    cur_bucket_name: found.cur_report.bucket_name,
-    cur_bucket_region: found.cur_report.bucket_region,
-    cur_bucket_key_prefix: found.cur_report.bucket_key_prefix || '',
-    cur_crawler_memory_mb: 4096,
-    cur_crawler_role_arn: role('cur-reader'),
-    // The API accepts these two spellings only.
-    cur_file_format: found.cur_report.file_format.toLowerCase() === 'parquet' ? 'Parquet' : 'textORcsv',
-  };
-  const awsConfig = lone
-    ? { ...base, aws_account_id: accountId, is_lone_account: true }
-    : {
-        ...base,
-        aws_member_account_role_name: `${prefix}-asset-crawler`,
-        aws_organization_id: found.aws_organization_id,
-        aws_organization_root_account_id: found.customer_root_account_id,
-        is_lone_account: false,
-      };
+  const awsConfig = awsDatasourceConfig({ accountId, prefix, lone, found });
 
   let created;
   try {
     created = await orgApi(config, 'POST', '/datasources/', { config: awsConfig, display_name: getFlag(argv, '--name') });
   } catch (err) {
     // The API answers 404 to a role without the permission, so the route stays hidden.
-    if (err.status === 403 || err.status === 404) {
-      throw new Error('Your role in this organization cannot add a cloud connection. Ask an organization owner or admin to run this command.');
+    if (err.code !== 'MFA_REQUIRED' && (err.status === 403 || err.status === 404)) {
+      throw new Error('Access denied — your role in this organization cannot add a cloud connection. Ask an organization owner or admin to run this command.');
     }
     throw err;
   }

@@ -47,16 +47,17 @@ Name each write permission, for example the permission to buy commitments. Then 
 ## 5. Yes (stop 3)
 
 Ask: "Apply this plan? (yes/no)". Run `terraform apply cxm-plan` only on an explicit "yes". Then delete the plan file `cxm-plan`.
-On any other answer, apply nothing, delete `cxm-plan`, and say the code stays in the folder for later.
+On any other answer, apply nothing, delete `cxm-plan`, and say the code stays in the folder for later. Then stop: skip steps 6 and 7.
 
 ## 6. Suggest a commit (stop 4)
 
-Suggest a commit command, for example `git add <IaC folder>/cxm && git commit -m "Connect AWS to CloudExMachina"`.
-If `.gitignore` does not exclude `.terraform`, say so first. Never commit or push yourself.
+Suggest a commit command, for example `git add <IaC folder>/cxm/main.tf <IaC folder>/cxm/.terraform.lock.hcl && git commit -m "Connect AWS to CloudExMachina"`.
+If `.gitignore` does not exclude `.terraform/`, `*.tfstate`, `*.tfstate.*` and `cxm-plan`, say so first. Never commit or push yourself.
 
 ## 7. Register
 
-Run `terraform output -json cxm_integration`. Its `root_account_id` is the account where the roles are.
+Say that the connection will be registered with CloudExMachina, and ask "Register now? (yes/no)". Continue only on an explicit "yes".
+Then run `terraform output -json cxm_integration`. Its `root_account_id` is the account where the roles are.
 Read `cxm connect register --help`, then run `cxm connect register --cloud aws --account-id <root_account_id> --cur-bucket <bucket> --role-prefix <prefix>`.
 Add `--lone-account` for one account.
 It prints `{datasource_id, check, details}`, where `details` holds `errors` and `warnings`. It exits 0 only when the check passed.

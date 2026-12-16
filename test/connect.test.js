@@ -7,6 +7,7 @@ import { afterEach, test } from 'node:test';
 // The config module reads its directory when it loads, so it is set before the import.
 process.env.CXM_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'cxm-connect-'));
 const { saveConfig } = await import('../src/lib/config.js');
+const { classifyError } = await import('../src/lib/telemetry.js');
 const { connectOpen, connectRegister, connectValues } = await import('../src/commands/connect.js');
 
 saveConfig({ baseUrl: 'https://app.example.test', organizationId: 'org1', accessToken: 't' });
@@ -73,9 +74,17 @@ test('register sends the web payload and exits 0 only on a passed check', async 
 test('register names the missing role when the API refuses the create', async (t) => {
   for (const status of [403, 404]) {
     stub(t, { 'POST /datasources/discover/aws': discovered, 'POST /datasources/': [status, { detail: 'Not found' }] });
-    await assert.rejects(connectRegister(['--account-id', '111122223333']), /Your role in this organization cannot add a cloud connection/);
+    await assert.rejects(
+      connectRegister(['--account-id', '111122223333']),
+      (err) => /your role in this organization cannot add a cloud connection/.test(err.message) && classifyError(err) === 'authz',
+    );
     t.mock.restoreAll();
   }
+});
+
+test('register tells an MFA organization to sign in again, not to ask an owner', async (t) => {
+  stub(t, { 'POST /datasources/discover/aws': discovered, 'POST /datasources/': [403, { detail: { code: 'MFA_REQUIRED' } }] });
+  await assert.rejects(connectRegister(['--account-id', '111122223333']), (err) => /MFA_REQUIRED.*cxm login/.test(err.message) && !/your role/i.test(err.message));
 });
 
 test('open opens the integrations page of a known source and refuses an unknown one', async (t) => {
@@ -89,4 +98,15 @@ test('open opens the integrations page of a known source and refuses an unknown 
   assert.equal(opened.length, 1);
   assert.equal(process.exitCode, 2);
   assert.match(seen.err[0], /Valid sources: github, gitlab/);
+});
+
+test('the AWS config of one account names the account and no organization', async () => {
+  const { awsDatasourceConfig } = await import('../src/lib/aws-connect.js');
+  const found = discovered[1].discovered_data;
+  const lone = awsDatasourceConfig({ accountId: '111122223333', prefix: 'x', lone: true, found: { ...found, cur_report: { ...found.cur_report, file_format: 'CSV' } } });
+  assert.equal(lone.aws_account_id, '111122223333');
+  assert.equal(lone.is_lone_account, true);
+  assert.equal(lone.cur_file_format, 'textORcsv');
+  assert.equal(lone.cur_crawler_role_arn, 'arn:aws:iam::111122223333:role/x-cur-reader');
+  assert.equal('aws_organization_id' in lone, false);
 });
