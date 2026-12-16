@@ -24,6 +24,7 @@ export const AGENTS = {
     refresh: ['claude', 'plugin', 'marketplace', 'update', MARKETPLACE],
     install: ['claude', 'plugin', 'install', PLUGIN],
     upgrade: ['claude', 'plugin', 'update', PLUGIN],
+    connect: ['claude', '/cxm-agent-plugin:connect'],
   },
   codex: {
     label: 'Codex',
@@ -33,6 +34,7 @@ export const AGENTS = {
     add: codexPin(pluginVersion())[1],
     refresh: ['codex', 'plugin', 'marketplace', 'upgrade', MARKETPLACE],
     install: ['codex', 'plugin', 'add', PLUGIN],
+    connect: ['codex', 'Use the cxm-connect skill to connect my cloud to CloudExMachina.'],
   },
 };
 
@@ -67,16 +69,30 @@ export function agentStatus(bin, spawn = spawnAgent) {
   if (help.error) throw new Error(`\`${bin} plugin --help\` did not finish: ${help.error.message}`);
   return help.status === 0 && /marketplace/.test(help.stdout) ? 'ready' : 'outdated';
 }
-const show = (cmd) => cmd.join(' ');
+// The agent session opened after sign-in is a chat, so unlike spawnAgent it gets the terminal's input.
+export const launchAgent = (cmd) => spawnSync(cmd[0], cmd.slice(1), { env: { ...process.env, PATH: agentPath(process.env.PATH) }, stdio: 'inherit' }).status;
+const show = (cmd) => cmd.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)).join(' ');
+
+async function ask(question) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(question);
+  rl.close();
+  return answer;
+}
 
 async function confirm(question) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = (await rl.question(question)).trim().toLowerCase();
-  rl.close();
+  const answer = (await ask(question)).trim().toLowerCase();
   return answer === '' || answer === 'y' || answer === 'yes';
 }
 
-export async function install(argv, { run = (cmd) => spawnAgent(cmd).status, status = agentStatus } = {}) {
+export async function install(argv, {
+  run = (cmd) => spawnAgent(cmd).status,
+  status = agentStatus,
+  signInWith = login,
+  launch = launchAgent,
+  prompt = ask,
+  terminal = Boolean(process.stdin.isTTY && process.stdout.isTTY),
+} = {}) {
   const { ready: agents, outdated } = chooseAgents(argv, status);
   for (const a of outdated) console.log(`${AGENTS[a].label} is too old for plugins: skipped. Update it (${AGENTS[a].upgradeHint}), then run this again.`);
   if (!agents.length) {
@@ -128,10 +144,24 @@ export async function install(argv, { run = (cmd) => spawnAgent(cmd).status, sta
   }
   console.log(autoUpdate ? '\nAuto-update is on.' : '\nAuto-update is off. Update later with: npx @cloudexmachina/cxm@latest install');
 
+  let signedIn = false;
   if (signIn) {
     console.log('');
     const url = flag(argv, '--url');
-    await login(url ? ['--url', url] : []);
+    try {
+      await signInWith(url ? ['--url', url] : []);
+      signedIn = true;
+    } catch (err) {
+      failures.push(`Sign-in failed (${err.message}). Run: cxm login`);
+    }
+  }
+  const agent = installed[0];
+  if (agent && signedIn && terminal && !argv.includes('--yes')) {
+    console.log(`\nNext: connect your cloud, from this folder. The connect command finds your setup, proposes what to connect and writes the code. Nothing runs without your yes.`);
+    await prompt(`Press Enter to open ${AGENTS[agent].label} on the connect command (Ctrl-C: do it later). `);
+    launch(AGENTS[agent].connect);
+  } else if (agent) {
+    console.log(`\nNext: connect your cloud. Run: ${installed.map((a) => show(AGENTS[a].connect)).join('  or  ')}`);
   }
   if (failures.length) throw new Error(`Installed, except:\n${failures.join('\n')}`);
   console.log('\nDone. Open a new agent session and ask: "What are my biggest cloud cost drivers?"');
