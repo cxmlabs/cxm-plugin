@@ -57,6 +57,11 @@ test('after sign-in in a terminal, Enter opens the agent on the connect command;
   await assert.rejects(install(['--no-auto-update'], { ...opts, run: codexFails, status: () => 'ready', prompt: async () => null }), /Installed, except/);
   assert.equal(launched.length, 1);
   assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 4);
+
+  // An answer of "n" or "no" also launches nothing and prints the command.
+  for (const answer of ['n', ' No ']) await install(['--no-auto-update'], { ...opts, prompt: async () => answer });
+  assert.equal(launched.length, 1);
+  assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 6);
 });
 
 // A fake `claude`: `--version` works and `plugin --help` lists marketplaces only when `plugins` is set.

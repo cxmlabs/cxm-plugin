@@ -49,7 +49,7 @@ If the plan fails, show the error and stop. Do not change the module to make it 
 ## 4. Permissions (stop 2)
 
 From the plan, list each role it creates, in plain words: which account, what it can read, and why.
-Say which account the roles trust (our account ID, with your external ID only).
+Say that the roles trust our AWS account only. Say that each call must carry your external ID.
 Name each write permission, for example the permission to buy commitments. Then give the count to add, change and destroy.
 
 ## 5. Yes (stop 3)

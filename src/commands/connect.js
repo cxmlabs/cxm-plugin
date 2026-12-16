@@ -28,7 +28,7 @@ function requireAws(argv) {
 
 const print = (value) => console.log(JSON.stringify(value, null, 2));
 
-// The API answers 404 to a role without the permission, so the route stays hidden.
+// A role without the permission gets 403, or 404 when the API does not show the route to that role.
 function refused(err) {
   if (err.code !== 'MFA_REQUIRED' && (err.status === 403 || err.status === 404)) {
     return new Error('Access denied — your role in this organization cannot add a cloud connection. Ask an organization owner or admin to run this command.');
@@ -65,7 +65,7 @@ export async function connectRegister(argv) {
     throw refused(err);
   }
   if (!discovery.success) {
-    print({ datasource_id: null, check: 'failed', details: discovery.error });
+    print({ datasource_id: null, check: 'failed', details: { errors: [discovery.error?.message ?? 'Discovery failed.'], warnings: [] } });
     process.exitCode = 1;
     return;
   }

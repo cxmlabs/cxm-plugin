@@ -84,14 +84,20 @@ test('register keeps the datasource id when the check call fails', async (t) => 
   assert.equal(process.exitCode, 1);
 });
 
-test('register reports a discovery without a cost export as a failed check', async (t) => {
-  const seen = stub(t, {
-    'POST /datasources/discover/aws': [200, { success: true, discovered_data: { customer_root_account_id: '1', cur_report: null } }],
-  });
-  await connectRegister(['--account-id', '111122223333']);
-  assert.equal(process.exitCode, 1);
-  assert.equal(seen.out[0].check, 'failed');
-  assert.equal(seen.calls.some((c) => c.key === 'POST /datasources/'), false);
+test('register reports a failed discovery or one without a cost export as a failed check', async (t) => {
+  for (const answer of [
+    { success: false, error: { error_type: 'ACCESS_DENIED', message: 'no trust' } },
+    { success: true, discovered_data: { customer_root_account_id: '1', cur_report: null } },
+  ]) {
+    const seen = stub(t, { 'POST /datasources/discover/aws': [200, answer] });
+    await connectRegister(['--account-id', '111122223333']);
+    assert.equal(process.exitCode, 1);
+    assert.equal(seen.out[0].check, 'failed');
+    assert.equal(seen.out[0].details.errors.length, 1);
+    assert.equal(seen.calls.some((c) => c.key === 'POST /datasources/'), false);
+    t.mock.restoreAll();
+    process.exitCode = undefined;
+  }
 });
 
 test('register names the missing role when the API refuses the discovery or the create', async (t) => {
