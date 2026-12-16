@@ -71,7 +71,13 @@ export async function connectRegister(argv) {
     throw err;
   }
 
-  const check = await orgApi(config, 'POST', `/datasources/${created.id}/validate`);
+  let check;
+  try {
+    check = await orgApi(config, 'POST', `/datasources/${created.id}/validate`);
+  } catch (err) {
+    // The datasource exists now, so the output keeps its id when the check call fails.
+    check = { valid: false, errors: [err.message] };
+  }
   print({ datasource_id: created.id, check: check.valid ? 'passed' : 'failed', details: { errors: check.errors, warnings: check.warnings } });
   if (!check.valid) process.exitCode = 1;
 }

@@ -71,6 +71,19 @@ test('register sends the web payload and exits 0 only on a passed check', async 
   }
 });
 
+test('register keeps the datasource id when the check call fails', async (t) => {
+  const seen = stub(t, {
+    'POST /datasources/discover/aws': discovered,
+    'POST /datasources/': [201, { id: 'ds1' }],
+    'POST /datasources/ds1/validate': [503, { detail: 'unavailable' }],
+  });
+  await connectRegister(['--account-id', '111122223333']);
+  assert.equal(seen.out[0].datasource_id, 'ds1');
+  assert.equal(seen.out[0].check, 'failed');
+  assert.equal(seen.out[0].details.errors.length, 1);
+  assert.equal(process.exitCode, 1);
+});
+
 test('register names the missing role when the API refuses the create', async (t) => {
   for (const status of [403, 404]) {
     stub(t, { 'POST /datasources/discover/aws': discovered, 'POST /datasources/': [status, { detail: 'Not found' }] });
