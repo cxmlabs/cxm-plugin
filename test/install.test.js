@@ -42,7 +42,7 @@ test('after sign-in in a terminal, Enter opens the agent on the connect command;
   const lines = [];
   t.mock.method(console, 'log', (line) => lines.push(line));
   const launched = [];
-  const opts = { run, status, signInWith: async () => {}, launch: (cmd) => launched.push(cmd), prompt: async () => '', terminal: true };
+  const opts = { run, status, signInWith: async () => {}, launch: (cmd) => launched.push(cmd), prompt: async () => '', clouds: async () => [], terminal: true };
   await install(['--no-auto-update'], opts);
   assert.deepEqual(launched, [['claude', '/cxm-agent-plugin:connect']]);
 
@@ -62,6 +62,15 @@ test('after sign-in in a terminal, Enter opens the agent on the connect command;
   for (const answer of ['n', ' No ']) await install(['--no-auto-update'], { ...opts, prompt: async () => answer });
   assert.equal(launched.length, 1);
   assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 6);
+
+  // A connected cloud, or a failed lookup, asks nothing and launches nothing.
+  const asked = [];
+  for (const clouds of [async () => [{ id: 'aws/1' }], async () => { throw new Error('offline'); }]) {
+    await install(['--no-auto-update'], { ...opts, clouds, prompt: async (q) => asked.push(q) });
+  }
+  assert.deepEqual(asked, []);
+  assert.equal(launched.length, 1);
+  assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 8);
 });
 
 // A fake `claude`: `--version` works and `plugin --help` lists marketplaces only when `plugins` is set.

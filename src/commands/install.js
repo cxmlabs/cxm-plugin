@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 export const SHIM = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts', 'install-cxm-shim.sh');
 import { createInterface } from 'node:readline/promises';
-import { saveConfig, loadConfig } from '../lib/config.js';
+import { saveConfig, loadConfig, requireSession } from '../lib/config.js';
+import { orgApi } from '../lib/http.js';
 import { pluginVersion } from '../lib/client.js';
 import { codexPin, enableClaudeAutoUpdate, MARKETPLACE, PLUGIN, SOURCE } from '../lib/update.js';
 import { login } from './login.js';
@@ -93,6 +94,7 @@ export async function install(argv, {
   signInWith = login,
   launch = launchAgent,
   prompt = ask,
+  clouds = async () => orgApi(await requireSession(), 'GET', '/datasources/'),
   terminal = Boolean(process.stdin.isTTY && process.stdout.isTTY),
 } = {}) {
   const { ready: agents, outdated } = chooseAgents(argv, status);
@@ -158,7 +160,9 @@ export async function install(argv, {
     }
   }
   const agent = installed[0];
-  if (agent && signedIn && !failures.length && terminal && !argv.includes('--yes')) {
+  const offer = agent && signedIn && !failures.length && terminal && !argv.includes('--yes');
+  // Only an organization with no cloud gets the hand-off; a failed lookup only prints the command.
+  if (offer && (await clouds().then((list) => list.length === 0, () => false))) {
     console.log(`\nNext: connect your cloud, from this folder. The connect command asks a few questions, proposes what to connect and writes the code. Nothing runs without your yes.`);
     const answer = await prompt(`Press Enter to open ${AGENTS[agent].label} on the connect command (n or Ctrl-C: do it later). `);
     if (answer === null || ['n', 'no'].includes(answer.trim().toLowerCase())) {
