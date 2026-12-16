@@ -97,7 +97,7 @@ export async function connectRegister(argv) {
 }
 
 export async function connectOpen(argv, openUrl = openBrowser) {
-  const key = SOURCES[argv[0]];
+  const key = Object.hasOwn(SOURCES, argv[0] ?? '') ? SOURCES[argv[0]] : undefined;
   if (!key) {
     console.error(`Unknown source "${argv[0] ?? ''}". Valid sources: ${Object.keys(SOURCES).join(', ')}`);
     process.exitCode = 2;

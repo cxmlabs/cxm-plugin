@@ -117,9 +117,12 @@ test('open opens the integrations page of a known source and refuses an unknown 
   assert.deepEqual(opened, ['https://app.example.test/org1/integrations?connect=github-app']);
   assert.deepEqual(seen.out, [{ url: opened[0] }]);
 
-  await connectOpen(['nope'], (url) => opened.push(url));
-  assert.equal(opened.length, 1);
-  assert.equal(process.exitCode, 2);
+  for (const name of ['nope', 'constructor']) {
+    process.exitCode = undefined;
+    await connectOpen([name], (url) => opened.push(url));
+    assert.equal(opened.length, 1);
+    assert.equal(process.exitCode, 2);
+  }
   assert.match(seen.err[0], /Valid sources: github, gitlab/);
 });
 
