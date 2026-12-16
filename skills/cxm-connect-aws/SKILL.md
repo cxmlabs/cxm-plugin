@@ -11,6 +11,10 @@ It holds how to query CXM and how to answer, for every CXM skill. Follow it in e
 You need the scope (one account or an AWS Organization), the IaC folder and the cost export bucket.
 The `cxm-connect` skill collects them. If you start here, ask for the missing ones first.
 
+If you start here without the `cxm-connect` hand-off, ask for a "yes" after the inputs:
+say that you write the module in `<IaC folder>/cxm`, and that `terraform plan` reads the AWS account.
+Then ask: "Write the module and run terraform plan? (yes/no)". Continue only on an explicit "yes". On any other answer, stop.
+
 This skill has four stops. Do not skip one: **plan**, **permissions**, **yes**, **suggest commit**.
 
 ## 1. Get our values
