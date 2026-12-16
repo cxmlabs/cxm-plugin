@@ -43,10 +43,15 @@ A connection that exists but fails its check stays in the plan as "repair".
 
 ## 4. Show the plan and ask for "yes"
 
-Show a short list: each source to connect, and how (Terraform in a folder, or a browser page).
-Ask: "Connect these? (yes/no)". Continue only on an explicit "yes". On any other answer, change nothing.
+Show a numbered list: each source to connect, and how (Terraform in a folder, or a browser page).
+Ask: "Connect these? (yes, the numbers to keep, or no)".
+- "yes": keep all the sources.
+- Numbers, for example "1 3": keep only those sources.
+- Any other answer: change nothing, and stop.
 
 ## 5. Connect
+
+Connect only the sources that the user kept in step 4.
 
 - **AWS:** follow the `cxm-connect-aws` skill. It writes the code, shows the plan and the permissions, and applies only after a second "yes".
 - **A Git host or a tool:** run `cxm connect open <source>`, with `github`, `gitlab`, `jira`, `linear`, `notion`, `servicenow`, `slack` or `teams`.
