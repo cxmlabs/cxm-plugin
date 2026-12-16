@@ -1,7 +1,7 @@
 provider "aws" {
   alias  = "cxm_root"
   region = "us-east-1"
-  # set profile or assume_role for {{account}} here
+  # set profile or assume_role for {{account}}, as the other providers of your Terraform do
 }
 
 provider "aws" {
