@@ -35,6 +35,7 @@ Write our standard module only. Never write other module content.
 
 ## 3. Plan (stop 1)
 
+If `<IaC folder>/cxm` holds a `.tf` file that you did not write, stop and ask the user where to put the code: the plan must cover only our module.
 In `<IaC folder>/cxm`, run `terraform init` and then `terraform plan -out=cxm-plan`.
 If the plan fails, show the error and stop. Do not change the module to make it pass.
 

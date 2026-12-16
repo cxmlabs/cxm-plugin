@@ -158,7 +158,7 @@ export async function install(argv, {
     }
   }
   const agent = installed[0];
-  if (agent && signedIn && terminal && !argv.includes('--yes')) {
+  if (agent && signedIn && !failures.length && terminal && !argv.includes('--yes')) {
     console.log(`\nNext: connect your cloud, from this folder. The connect command finds your setup, proposes what to connect and writes the code. Nothing runs without your yes.`);
     if ((await prompt(`Press Enter to open ${AGENTS[agent].label} on the connect command (Ctrl-C: do it later). `)) === null) {
       console.log(`\nNext: connect your cloud. Run: ${installed.map((a) => show(AGENTS[a].connect)).join('  or  ')}`);
