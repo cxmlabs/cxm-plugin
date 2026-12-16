@@ -36,7 +36,8 @@ Do not ask for a value that a file or a command can give you.
 
 ## 3. Skip what is already connected
 
-Run `cxm api GET /datasources/`. It lists the connections of the organization, with their provider and status.
+Run `cxm api GET /datasources/`. It lists the cloud connections of the organization, with their provider and status.
+Run `cxm api GET /integrations/active_providers`. It lists the Git hosts and tools that are already connected.
 Remove from the plan each source that is already connected and healthy. Say in one line what you skipped.
 A connection that exists but fails its check stays in the plan as "repair".
 
