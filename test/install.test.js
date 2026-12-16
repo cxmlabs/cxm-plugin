@@ -63,13 +63,17 @@ test('after sign-in in a terminal, Enter opens the agent on the connect command;
   assert.equal(launched.length, 1);
   assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 6);
 
-  // A connected cloud, or a failed lookup, asks nothing and launches nothing.
+  // A datasource that is not active still gets the hand-off.
+  await install(['--no-auto-update'], { ...opts, clouds: async () => [{ id: 'aws/1', status: 'error' }] });
+  assert.equal(launched.length, 2);
+
+  // An active cloud, or a failed lookup, asks nothing and launches nothing.
   const asked = [];
-  for (const clouds of [async () => [{ id: 'aws/1' }], async () => { throw new Error('offline'); }]) {
+  for (const clouds of [async () => [{ id: 'aws/1', status: 'active' }], async () => { throw new Error('offline'); }]) {
     await install(['--no-auto-update'], { ...opts, clouds, prompt: async (q) => asked.push(q) });
   }
   assert.deepEqual(asked, []);
-  assert.equal(launched.length, 1);
+  assert.equal(launched.length, 2);
   assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 8);
 });
 

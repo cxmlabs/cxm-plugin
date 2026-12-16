@@ -162,7 +162,7 @@ export async function install(argv, {
   const agent = installed[0];
   const offer = agent && signedIn && !failures.length && terminal && !argv.includes('--yes');
   // Only an organization with no cloud gets the hand-off; a failed lookup only prints the command.
-  if (offer && (await clouds().then((list) => list.length === 0, () => false))) {
+  if (offer && (await clouds().then((list) => !list.some((d) => d.status === 'active'), () => false))) {
     console.log(`\nNext: connect your cloud, from this folder. The connect command asks a few questions, proposes what to connect and writes the code. Nothing runs without your yes.`);
     const answer = await prompt(`Press Enter to open ${AGENTS[agent].label} on the connect command (n or Ctrl-C: do it later). `);
     if (answer === null || ['n', 'no'].includes(answer.trim().toLowerCase())) {
