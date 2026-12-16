@@ -14,7 +14,7 @@ Step 6 replaces its answer style and its visuals for the result of a code change
 ## Price a resource
 
 1. Read the resource spec from the code or the command: service, instance type, region. For RDS also read the engine and Multi-AZ. For ElastiCache also read the engine.
-2. Price it. Add `--count N` for several identical resources.
+2. Price it. Add `--count N` for several identical AWS resources.
    ```bash
    cxm price --service ec2 --instance-type m5.large --region eu-west-3
    cxm price --service rds --instance-type db.r5.large --region us-east-1 --engine PostgreSQL --deployment Multi-AZ
