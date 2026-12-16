@@ -84,9 +84,9 @@ test('register keeps the datasource id when the check call fails', async (t) => 
   assert.equal(process.exitCode, 1);
 });
 
-test('register names the missing role when the API refuses the create', async (t) => {
-  for (const status of [403, 404]) {
-    stub(t, { 'POST /datasources/discover/aws': discovered, 'POST /datasources/': [status, { detail: 'Not found' }] });
+test('register names the missing role when the API refuses the discovery or the create', async (t) => {
+  for (const status of [403, 404]) for (const discover of [[status, { detail: 'Not found' }], discovered]) {
+    stub(t, { 'POST /datasources/discover/aws': discover, 'POST /datasources/': [status, { detail: 'Not found' }] });
     await assert.rejects(
       connectRegister(['--account-id', '111122223333']),
       (err) => /your role in this organization cannot add a cloud connection/.test(err.message) && classifyError(err) === 'authz',

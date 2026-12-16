@@ -28,6 +28,14 @@ function requireAws(argv) {
 
 const print = (value) => console.log(JSON.stringify(value, null, 2));
 
+// The API answers 404 to a role without the permission, so the route stays hidden.
+function refused(err) {
+  if (err.code !== 'MFA_REQUIRED' && (err.status === 403 || err.status === 404)) {
+    return new Error('Access denied — your role in this organization cannot add a cloud connection. Ask an organization owner or admin to run this command.');
+  }
+  return err;
+}
+
 // The inputs of the integration module, named as the module names them.
 export async function connectValues(argv) {
   requireAws(argv);
@@ -45,12 +53,17 @@ export async function connectRegister(argv) {
   const lone = argv.includes('--lone-account');
   const config = await requireSession();
 
-  const discovery = await orgApi(config, 'POST', '/datasources/discover/aws', {
-    customer_root_account_id: accountId,
-    customer_cxm_role_prefix: prefix,
-    is_lone_account: lone,
-    cur_bucket_name: getFlag(argv, '--cur-bucket'),
-  });
+  let discovery;
+  try {
+    discovery = await orgApi(config, 'POST', '/datasources/discover/aws', {
+      customer_root_account_id: accountId,
+      customer_cxm_role_prefix: prefix,
+      is_lone_account: lone,
+      cur_bucket_name: getFlag(argv, '--cur-bucket'),
+    });
+  } catch (err) {
+    throw refused(err);
+  }
   if (!discovery.success) {
     print({ datasource_id: null, check: 'failed', details: discovery.error });
     process.exitCode = 1;
@@ -64,11 +77,7 @@ export async function connectRegister(argv) {
   try {
     created = await orgApi(config, 'POST', '/datasources/', { config: awsConfig, display_name: getFlag(argv, '--name') });
   } catch (err) {
-    // The API answers 404 to a role without the permission, so the route stays hidden.
-    if (err.code !== 'MFA_REQUIRED' && (err.status === 403 || err.status === 404)) {
-      throw new Error('Access denied — your role in this organization cannot add a cloud connection. Ask an organization owner or admin to run this command.');
-    }
-    throw err;
+    throw refused(err);
   }
 
   let check;
