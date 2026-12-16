@@ -6,6 +6,8 @@ fixes, including security fixes.
 
 ## Unreleased
 
+- `/cxm-agent-plugin:connect` and the `cxm-connect` skill: one entry point to connect a cloud or a tool, the first time or later. It checks the session, reads the discovery result when it exists, skips what is already connected, and connects only after your "yes".
+- `cxm connect values|register|open`: prints the values for the integration code, registers an AWS connection and checks it, and opens the connection page of a Git host or a tool.
 - `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
   It prints what moves and, apart, what might move after the merge.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
