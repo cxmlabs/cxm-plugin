@@ -24,8 +24,14 @@ export function priceSpec(argv) {
 
 const show = (out) => console.log(JSON.stringify(out, null, 2));
 
-async function priceGcp(config, spec) {
-  const query = buildGcpMachineTypeQuery(spec);
+// A machine type has no operating system, engine, deployment option or tenancy: say so on stderr, so the JSON stays clean.
+const NOT_FOR_GCE = ['os', 'engine', 'deployment', 'tenancy'];
+
+async function priceGcp(config, full) {
+  const query = buildGcpMachineTypeQuery(full);
+  const ignored = NOT_FOR_GCE.filter((k) => full[k] !== undefined);
+  if (ignored.length) console.error(`${ignored.map((k) => `--${k}`).join(', ')} do not apply to Compute Engine machine types and are ignored.`);
+  const spec = { service: full.service, instanceType: full.instanceType, region: full.region };
   let rows;
   try {
     rows = await cubeLoad(config, query, { maxWaitMs: 60000 });

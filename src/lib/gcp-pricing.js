@@ -11,8 +11,6 @@ export function buildGcpMachineTypeQuery(spec) {
   if (spec.count !== undefined || spec.hours !== undefined) {
     throw new Error('price requires --count and --hours to be left out for gce; multiply hourly_usd');
   }
-  const ignored = ['os', 'engine', 'deployment', 'tenancy'].filter((k) => spec[k] !== undefined);
-  if (ignored.length) throw new Error(`price requires ${ignored.map((k) => `--${k}`).join(', ')} to be left out for gce; the rate covers vCPU and memory only`);
   return {
     dimensions: ['hourly_rate_usd', 'monthly_rate_usd', 'billed_vcpus', 'memory_gib'].map((d) => `${VIEW}.${d}`),
     filters: [eq('machine_type', spec.instanceType), eq('region', spec.region)],
@@ -25,9 +23,13 @@ const cents = (n) => (Math.abs(n) >= 0.01 ? Number(n.toFixed(2)) : sig6(n));
 
 export function summarizeGcpMachineType(rows) {
   if (!rows.length) return null;
-  const num = (d) => Number(rows[0][`${VIEW}.${d}`]);
+  const num = (d) => Number(rows[0][`${VIEW}.${d}`] ?? NaN);
+  const hourly = num('hourly_rate_usd');
+  const monthly = num('monthly_rate_usd');
+  // A rate that is not finite and positive is no rate, as `cheapest` of pricing.js has it.
+  if (![hourly, monthly].every((n) => Number.isFinite(n) && n > 0)) return null;
   return {
-    on_demand_list: { hourly_usd: sig6(num('hourly_rate_usd')), monthly_usd: cents(num('monthly_rate_usd')), savings_vs_on_demand_pct: 0 },
+    on_demand_list: { hourly_usd: sig6(hourly), monthly_usd: cents(monthly), savings_vs_on_demand_pct: 0 },
     committed_1yr: null,
     committed_3yr: null,
     billed_vcpus: num('billed_vcpus'),

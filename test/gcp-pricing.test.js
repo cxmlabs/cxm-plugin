@@ -64,11 +64,16 @@ test('price reads --count and --hours as raw flag values', () => {
   assert.equal(priceSpec([]).hours, undefined);
 });
 
-test('gce refuses --os and --tenancy, which its rate does not hold', () => {
-  for (const extra of [{ os: 'Windows' }, { tenancy: 'Dedicated' }]) {
-    assert.throws(
-      () => buildGcpMachineTypeQuery({ ...spec, ...extra }),
-      (e) => /price requires --\w+ to be left out for gce/.test(e.message) && classifyError(e) === 'bad_input',
-    );
+test('gce query ignores --os, --engine, --deployment and --tenancy', () => {
+  assert.deepEqual(buildGcpMachineTypeQuery({ ...spec, os: 'Windows', engine: 'x', deployment: 'y', tenancy: 'Dedicated' }), buildGcpMachineTypeQuery(spec));
+});
+
+test('gce summary is null unless both rates are finite and above 0', () => {
+  const good = { [`${V}.hourly_rate_usd`]: '0.13', [`${V}.monthly_rate_usd`]: '97.8', [`${V}.billed_vcpus`]: '4', [`${V}.memory_gib`]: '16' };
+  assert.notEqual(summarizeGcpMachineType([good]), null);
+  for (const bad of [null, '', '0', undefined, 'x']) {
+    for (const member of ['hourly_rate_usd', 'monthly_rate_usd']) {
+      assert.equal(summarizeGcpMachineType([{ ...good, [`${V}.${member}`]: bad }]), null, `${member} ${bad}`);
+    }
   }
 });
