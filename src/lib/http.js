@@ -115,10 +115,10 @@ export async function orgApi(config, method, path, body) {
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (res.status === 401) throw new Error(RELOGIN);
-  if (res.status === 403) throw new Error("Access denied — your CXM role lacks 'data:write'. Ask an admin for an editor role.");
+  if (res.status === 403) throw Object.assign(new Error("Access denied — your CXM role lacks 'data:write'. Ask an admin for an editor role."), { status: 403 });
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
-    throw new Error(`Org API ${method} ${path} failed: ${res.status}. ${detail.slice(0, 300)}`);
+    throw Object.assign(new Error(`Org API ${method} ${path} failed: ${res.status}. ${detail.slice(0, 300)}`), { status: res.status });
   }
   return res.status === 204 ? {} : res.json();
 }
