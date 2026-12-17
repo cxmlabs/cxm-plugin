@@ -13,7 +13,7 @@ export const SNAPSHOT = join(root, 'test', 'fixtures', 'cxm-schema.json');
 
 // Prefixes of dotted words in skill text that are not datasets: AWS identifiers, billing export columns, resource names and prose.
 export const NOT_DATASETS = new Set([
-  'aws', 'aws_ecs_cluster', 'cache', 'compute', 'db', 'detail', 'e', 'i', 'invoice', 'm5', 'r6g', 't4g', 'service', 'sku', 'structure',
+  'aws', 'aws_ecs_cluster', 'cache', 'compute', 'db', 'detail', 'e', 'i', 'invoice', 'm5', 'r6g', 't4g', 'service', 'sku', 'structure', 'terraform',
 ]);
 
 // Every markdown file a skill reads: each SKILL.md, its siblings, and the shared rules.

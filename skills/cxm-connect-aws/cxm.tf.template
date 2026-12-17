@@ -1,0 +1,35 @@
+provider "aws" {
+  alias  = "cxm_root"
+  region = "us-east-1"
+  # set profile or assume_role for {{account}}, as the other providers of your Terraform do
+}
+
+provider "aws" {
+  alias  = "cxm_cur"
+  region = "{{cur_bucket_region}}"
+  # set profile or assume_role for {{account}} here, in the region of the CUR bucket
+}
+
+module "cxm_integration" {
+  source  = "cxmlabs/cxm-integration/aws"
+  version = "~> 0.7.1"
+
+  providers = {
+    aws.root       = aws.cxm_root
+    aws.cur        = aws.cxm_cur
+    aws.cloudtrail = aws.cxm_root
+    aws.flowlogs   = aws.cxm_root
+  }
+
+  cxm_aws_account_id            = "{{cxm_aws_account_id}}"
+  cxm_external_id               = "{{cxm_external_id}}"
+  cost_usage_report_bucket_name = "{{cur_bucket_name}}"
+  disable_cloudtrail_analysis   = true
+  prefix                        = "{{role_prefix}}"
+
+  use_lone_account_instead_of_aws_organization = {{lone_account}}
+}
+
+output "cxm_integration" {
+  value = module.cxm_integration
+}
