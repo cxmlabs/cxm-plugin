@@ -150,5 +150,6 @@ test('hunt prices a stopped VM from its disks and addresses, and the saving as t
   assert.match(text, /Get the disk id as the step above says/);
   assert.doesNotMatch(text, /Keep `projects\/<project>\/zones/);
   assert.match(text, /gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value\(name,region,id\)"/);
+  assert.match(text, /`region` prints a URL: use its last segment/);
   assert.match(text, /empty `region` means a global address/);
 });

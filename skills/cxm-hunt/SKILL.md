@@ -78,7 +78,7 @@ to find waste the automated detectors missed, then offer to track it.
    When the `source` holds `regions/`, the disk is a regional disk.
    Get the disk id as the step above says. Then write the full resource name of the disk, as the list above shows.
    Each `natIP` is an IP address. Find its address with `gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value(name,region,id)"`.
-   An empty `region` means a global address. Write the full resource name of the address, as the list above shows.
+   `region` prints a URL: use its last segment. An empty `region` means a global address. Write the full resource name of the address, as the list above shows.
    Then sum the cost of each disk and address in the same way.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
