@@ -18,9 +18,13 @@ test('cost-drivers lists the providers and runs the before-credits query for gcp
   const text = skill('cxm-cost-drivers');
   assert.match(text, /list the providers/);
   assert.match(text, /only dimension/);
-  assert.match(text, /When `gcp`\s+is in the list, also run the query of \*\*Google Cloud Platform: cost before credits\*\*/);
+  assert.match(text, /each provider except `gcp`/);
+  assert.match(text, /When `gcp`\s+is in the list, show the list of \*\*Google Cloud Platform: cost before credits\*\* in its place/);
   assert.match(text, /no dimensions/);
-  assert.match(text, /AS service_name, SUM\(cost\) AS total_cost/);
+  assert.match(text, /AS service_name, SUM\(cost\) AS cost_before_credits/);
+  assert.match(text, /UNNEST\(credits\)/);
+  assert.match(text, /`cost` is before credits/);
+  assert.match(text, /so the top 10 rows can leave it out/);
 });
 
 test('cloud-context names gcloud and assets.arn', () => {
@@ -42,4 +46,13 @@ test('hunt names the resource name form, assets.arn and --project', () => {
   for (const word of ['//compute.googleapis.com/', 'assets.arn', '--project']) {
     assert.ok(text.includes(word), `hunt must name ${word}`);
   }
+});
+
+test('hunt spells the full prefix, endsWith and the billed cost sentence', () => {
+  const text = skill('cxm-hunt');
+  assert.ok(text.includes('//compute.googleapis.com/projects/<project>/global/snapshots/<name>'));
+  assert.ok(text.includes('global>/addresses/<name>'));
+  assert.match(text, /endsWith/);
+  assert.doesNotMatch(text, /`arn` contains `\/<name>`/);
+  assert.match(text, /billed cost over the last\s+30 days is the monthly saving/);
 });

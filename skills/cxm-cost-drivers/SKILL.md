@@ -49,11 +49,12 @@ service with its delta and % move. If the ask is "show me" a breakdown, a chart-
 bare table.
 
 The command returns `{ organization, rows }`, one row per provider and service with its unblended
-cost. Credits net a Google Cloud Platform service to about 0, so its rows can fall out of the 10 rows.
+cost. Credits net a Google Cloud Platform service to about 0, so the top 10 rows can leave it out.
 After the query, list the providers: query `spend_by_service.cloud_provider_id` as the only dimension,
-with no limit. When the list holds more than one provider, run the query above once for each provider,
+with no limit. When the list holds more than one provider, run the query above once for each provider except `gcp`,
 with a `spend_by_service.cloud_provider_id` equals filter. Show one ranked list per provider. When `gcp`
-is in the list, also run the query of **Google Cloud Platform: cost before credits**. Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
+is in the list, show the list of **Google Cloud Platform: cost before credits** in its place, with the credits total on its own line.
+Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
 data to **CloudExMachina**.
 
 ## Google Cloud Platform: cost before credits
@@ -110,13 +111,15 @@ The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_
 - **Google Cloud Platform fallback** — `gcloud billing` has no cost query, so use `bq query` on the
   billing export. The table is `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`
   (or `gcp_billing_export_v1_<billing account id>` when only the standard export exists). In the
-  billing account id, replace each `-` with `_`. Sum `cost`, group by `service.description` or
+  billing account id, replace each `-` with `_`. `cost` is before credits. Sum `cost` and the `credits` array, group by `service.description` or
   `sku.description`, and filter on `invoice.month = 'YYYYMM'`:
   ```bash
-  bq query --use_legacy_sql=false 'SELECT service.description AS service_name, SUM(cost) AS total_cost
+  bq query --use_legacy_sql=false 'SELECT service.description AS service_name, SUM(cost) AS cost_before_credits,
+    SUM(IFNULL((SELECT SUM(amount) FROM UNNEST(credits)), 0)) AS credits
     FROM `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`
-    WHERE invoice.month = "202611" GROUP BY service_name ORDER BY total_cost DESC'
+    WHERE invoice.month = "202611" GROUP BY service_name ORDER BY cost_before_credits DESC'
   ```
+  Show the credits on their own line.
 
 Rule: run the query that actually answers what was asked; defer only the genuinely expensive or
 side-effectful next step. Never end a cost answer with a query for the user to run themselves.
