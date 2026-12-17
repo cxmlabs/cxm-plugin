@@ -36,6 +36,47 @@ test('runs each agent\'s own commands, refreshes and upgrades on a re-run, and f
   await assert.rejects(install(['--yes', '--no-login'], { run: codexFails, status: () => 'ready' }), /Installed, except:\nCodex/);
 });
 
+test('after sign-in in a terminal, Enter opens the agent on the connect command; otherwise it only prints the command', async (t) => {
+  const run = () => 0;
+  const status = (a) => (a === 'claude' ? 'ready' : 'missing');
+  const lines = [];
+  t.mock.method(console, 'log', (line) => lines.push(line));
+  const launched = [];
+  const opts = { run, status, signInWith: async () => {}, launch: (cmd) => launched.push(cmd), prompt: async () => '', clouds: async () => [], terminal: true };
+  await install(['--no-auto-update'], opts);
+  assert.deepEqual(launched, [['claude', '/cxm-agent-plugin:connect']]);
+
+  await install(['--yes'], opts);
+  await install(['--no-auto-update'], { ...opts, terminal: false });
+  await assert.rejects(install(['--no-auto-update'], { ...opts, signInWith: async () => { throw new Error('denied'); } }), /Sign-in failed \(denied\)\. Run: cxm login/);
+  assert.equal(launched.length, 1, 'nothing starts with --yes, without a terminal, or after a failed sign-in');
+  assert.equal(lines.filter((l) => l === '\nNext: connect your cloud. Run: claude /cxm-agent-plugin:connect').length, 3);
+
+  // Ctrl-C at the prompt launches nothing, prints the command, and still reports the failures.
+  const codexFails = (cmd) => (cmd[0] === 'codex' ? 1 : 0);
+  await assert.rejects(install(['--no-auto-update'], { ...opts, run: codexFails, status: () => 'ready', prompt: async () => null }), /Installed, except/);
+  assert.equal(launched.length, 1);
+  assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 4);
+
+  // An answer of "n" or "no" also launches nothing and prints the command.
+  for (const answer of ['n', ' No ']) await install(['--no-auto-update'], { ...opts, prompt: async () => answer });
+  assert.equal(launched.length, 1);
+  assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 6);
+
+  // A datasource that is not active still gets the hand-off.
+  await install(['--no-auto-update'], { ...opts, clouds: async () => [{ id: 'aws/1', status: 'error' }] });
+  assert.equal(launched.length, 2);
+
+  // An active cloud, or a failed lookup, asks nothing and launches nothing.
+  const asked = [];
+  for (const clouds of [async () => [{ id: 'aws/1', status: 'active' }], async () => { throw new Error('offline'); }]) {
+    await install(['--no-auto-update'], { ...opts, clouds, prompt: async (q) => asked.push(q) });
+  }
+  assert.deepEqual(asked, []);
+  assert.equal(launched.length, 2);
+  assert.equal(lines.filter((l) => /Run: claude \/cxm-agent-plugin:connect/.test(l)).length, 8);
+});
+
 // A fake `claude`: `--version` works and `plugin --help` lists marketplaces only when `plugins` is set.
 // An old one fails every other call; a current one fails only when it reads a line of input.
 function fakeClaude(dir, { plugins }) {
