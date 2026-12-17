@@ -172,3 +172,9 @@ test('package.json files covers every directory the plugin loads from', () => {
     assert.ok(files.includes(dir), `package.json "files" omits ${dir}, so npx installs would not get it`);
   }
 });
+
+test('the cxm-connect-aws skill keeps Terraform state out of the commit it suggests', () => {
+  const skill = read('skills/cxm-connect-aws/SKILL.md');
+  assert.match(skill, /\*\.tfstate/);
+  assert.doesNotMatch(skill, /git add <IaC folder>\/cxm\s*&&/);
+});

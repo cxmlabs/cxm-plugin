@@ -24,8 +24,14 @@ export function priceSpec(argv) {
 
 const show = (out) => console.log(JSON.stringify(out, null, 2));
 
-async function priceGcp(config, spec) {
-  const query = buildGcpMachineTypeQuery(spec);
+// A machine type has no operating system, engine, deployment option or tenancy: say so on stderr, so the JSON stays clean.
+const NOT_FOR_GCE = ['os', 'engine', 'deployment', 'tenancy'];
+
+async function priceGcp(config, full) {
+  const query = buildGcpMachineTypeQuery(full);
+  const ignored = NOT_FOR_GCE.filter((k) => full[k] !== undefined);
+  if (ignored.length) console.error(`${ignored.map((k) => `--${k}`).join(', ')} do not apply to Compute Engine machine types and are ignored.`);
+  const spec = { service: full.service, instanceType: full.instanceType, region: full.region };
   let rows;
   try {
     rows = await cubeLoad(config, query, { maxWaitMs: 60000 });
@@ -50,22 +56,13 @@ export async function price(argv) {
   const spec = priceSpec(argv);
   if (String(spec.service).toLowerCase() === 'gce') return priceGcp(config, spec);
 
-  const { count: countFlag, hours: hoursFlag, ...awsSpec } = spec; // the AWS `spec` has never carried them; the output still has `count` and `hours`
+  const { count: countFlag, hours: hoursFlag, ...awsSpec } = spec; // count and hours stay out of the AWS spec: the summary carries them
   const count = Number(countFlag ?? 1);
   const hours = Number(hoursFlag ?? 730);
 
   const rows = await cubeLoad(config, buildPricingQuery(awsSpec), { maxWaitMs: 60000 });
   const summary = summarizePricing(rows, { hours, count });
 
-  if (!summary) {
-    console.log(
-      JSON.stringify(
-        { source: 'CloudExMachina', spec: awsSpec, result: 'no_rate_found', hint: 'Check --service/--instance-type/--region/--os/--engine/--deployment.' },
-        null,
-        2,
-      ),
-    );
-    return;
-  }
-  console.log(JSON.stringify({ source: 'CloudExMachina', organization: config.organizationId, spec: awsSpec, ...summary }, null, 2));
+  if (!summary) return show({ source: 'CloudExMachina', spec: awsSpec, result: 'no_rate_found', hint: 'Check --service/--instance-type/--region/--os/--engine/--deployment.' });
+  show({ source: 'CloudExMachina', organization: config.organizationId, spec: awsSpec, ...summary });
 }

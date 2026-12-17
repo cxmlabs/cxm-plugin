@@ -37,6 +37,7 @@ const { resolve } = await import('../src/commands/resolve.js');
 const { viz } = await import('../src/commands/viz.js');
 const { costResult } = await import('../src/commands/cost-result.js');
 const { mcp } = await import('../src/commands/mcp.js');
+const { connectOpen, connectRegister, connectValues } = await import('../src/commands/connect.js');
 const { updateNotice } = await import('../src/lib/update.js');
 
 // Written for an agent. A person runs `setup` and `login`. A skill runs the rest, so this names
@@ -60,7 +61,7 @@ Data. Read the schema, then write your own query.
 Everything else
   price --service <ec2|rds|elasticache|gce> --instance-type <t> --region <r>
         [--os/--engine/--deployment/--count/--hours]
-                                                On-demand and committed rates for one resource (gce: on-demand only, no optional flags)
+                                                On-demand and committed rates for one resource (gce: on-demand only; --count and --hours refused)
   context '<query>' [--limit n] [--category c]  Search the cloud map
   context --pages | --page <path>               List the pages, or read one
   resolve --arn <a> | --address <tf> [--repo r] Identity, cost, owner repository and opportunities
@@ -75,6 +76,10 @@ Everything else
                                                 (CXM_COST_RESULT_FILE=<file>: also write the JSON block there)
   mcp                                           List the tools of the hosted CxM MCP
   mcp <tool> '<json>'                           Call one tool, for a question that needs thinking
+  connect values [--cloud aws]                  Print the account id and external id the integration module needs
+  connect register --cloud aws --account-id <id> [--cur-bucket b] [--role-prefix p] [--lone-account] [--name n]
+                                                Register the AWS connection, check it, print the result (exit 0 = passed)
+  connect open <source>                         Open the integrations page to connect a source (github, gitlab, slack...)
   --version, -v                                 Print the CLI version
 
 The datasets, the REST API and the hosted MCP are the interface. This command only carries your session.`;
@@ -105,6 +110,11 @@ const tree = {
   viz: (a) => viz(a),
   'cost-result': () => costResult(),
   mcp: (a) => mcp(a),
+  connect: {
+    values: (a) => connectValues(a),
+    register: (a) => connectRegister(a),
+    open: (a) => connectOpen(a),
+  },
 };
 
 // Pre-rename names. Each one routes to the handler it always used, so old call sites still work.

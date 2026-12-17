@@ -24,6 +24,7 @@ npx @cloudexmachina/cxm@latest install
 It finds Claude Code and Codex on your machine, shows the commands it will run, installs the
 plugin into each, then opens your browser to sign in. Run it again to update. Options:
 `--agent claude|codex`, `--yes` (no confirmation), `--no-login`. Requires Node.js 22 or later.
+After the sign-in, when your organization has no cloud connected, it offers to open your agent on the connect command.
 
 ### Or by hand
 

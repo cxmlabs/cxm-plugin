@@ -14,7 +14,7 @@ Step 6 replaces its answer style and its visuals for the result of a code change
 ## Price a resource
 
 1. Read the resource spec from the code or the command: service, instance type, region. For RDS also read the engine and Multi-AZ. For ElastiCache also read the engine.
-2. Price it. Add `--count N` for several identical resources.
+2. Price it. Add `--count N` for several identical AWS resources.
    ```bash
    cxm price --service ec2 --instance-type m5.large --region eu-west-3
    cxm price --service rds --instance-type db.r5.large --region us-east-1 --engine PostgreSQL --deployment Multi-AZ
@@ -22,8 +22,8 @@ Step 6 replaces its answer style and its visuals for the result of a code change
    cxm price --service gce --instance-type e2-standard-4 --region us-central1
    ```
    The output has three layers: `on_demand_list`, `committed_1yr` and `committed_3yr`. Each holds `hourly_usd`, `monthly_usd` and `savings_vs_on_demand_pct`.
-   `gce` covers the predefined E2, N1, N2 and N2D types (Terraform `machine_type`; the region is the `zone` without its last part). `gce` takes none of `--count`, `--hours`, `--os`, `--engine`, `--deployment` and `--tenancy`: multiply `hourly_usd`, as `measurement.md` says. The committed layers of `gce` are null. For a line of a code change, `hourly_usd` is its list rate (grade A, kind `dataset`), although the rate map has no row. For N1, N2 and N2D it is a ceiling, because sustained use discounts can lower the cost; E2 gets none. Add a `doubt` that says so.
-3. Report the layers. The discount-rate route and `commitment_this_month_kpi` apply to AWS only; for `gce`, report the list price only:
+   `gce` covers the predefined E2, N1, N2 and N2D types (Terraform `machine_type`; the region is the `zone` without its last part). `gce` takes no `--count` and no `--hours`: multiply `hourly_usd`, as `measurement.md` says. It ignores `--os`, `--engine`, `--deployment` and `--tenancy`. The committed layers of `gce` are null. For a line of a code change, use grade A and kind `dataset` for `hourly_usd`, even when the "Rate map" has no row for it. For N1, N2 and N2D, `hourly_usd` is a ceiling: sustained use discounts can lower the cost. E2 has no sustained use discount. Add a `doubt` for N1, N2 and N2D.
+3. Report the layers. For `gce`, report the on-demand list layer only: the discount-rate route and `commitment_this_month_kpi` apply to AWS only. For AWS, report:
    - **On-demand (list):** the upper bound.
    - **If committed:** the 1-year and 3-year rates.
    - **Effective today:** read the discount of the usage account that will run the resource with the discount-rate route ("Pricing routes").

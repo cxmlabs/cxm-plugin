@@ -80,8 +80,8 @@ test('the no-diff path reads measurement.md, and each section that Price a resou
   for (const [, name] of section(skillOnly, '## Price a resource').matchAll(/"([A-Z][^"]+)"/g)) assert.ok(headings.includes(name), `no heading "${name}"`);
 });
 
-test('Price a resource gives a code-change line its list rate although the rate map has no row', () => {
-  assert.match(section(skillOnly, '## Price a resource'), /although the rate map has no row/);
+test('Price a resource gives a code-change line its list rate even when the Rate map has no row for it', () => {
+  assert.match(section(skillOnly, '## Price a resource'), /even when the "Rate map" has no row for it/);
 });
 
 test('the shared rules name a structured result, not a pull request body', () => {
