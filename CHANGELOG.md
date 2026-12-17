@@ -7,6 +7,10 @@ fixes, including security fixes.
 ## Unreleased
 
 - `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count` and no `--hours`. It ignores `--os`, `--engine`, `--deployment` and `--tenancy`, and says so on stderr. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
+- `/cxm-agent-plugin:connect` and the `cxm-connect` skill: one entry point to connect a cloud or a tool, the first time or later. It checks the session, reads the discovery result when it exists, skips what is already connected, and connects only after your "yes".
+- `cxm-connect-aws`: writes the standard CloudExMachina Terraform module next to your code, shows the plan and the permissions it grants, applies only after your "yes", and suggests a commit. It never commits.
+- `cxm install`: after a sign-in in a terminal, when no cloud is connected, it says what comes next and, on Enter, opens Claude Code or Codex on the connect command. With `--yes`, without a terminal, after a failed sign-in or when a cloud is connected, it prints the command to run.
+- `cxm connect values|register|open`: prints the values for the integration code, registers an AWS connection and checks it, and opens the connection page of a Git host or a tool.
 - `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
   It prints what moves and, apart, what might move after the merge.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
