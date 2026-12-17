@@ -36,6 +36,8 @@ test('cost-drivers gives the bq fallback with the credits sum', () => {
   assert.match(text, /AS service_name, SUM\(cost\) AS cost_before_credits/);
   assert.match(text, /SUM\(IFNULL\(\(SELECT SUM\(amount\) FROM UNNEST\(credits\)\), 0\)\) AS credits/);
   assert.match(text, /invoice\.month/);
+  assert.match(text, /invoice\.month = "YYYYMM"/);
+  assert.doesNotMatch(text, /invoice\.month = "2026/);
 });
 
 test('cloud-context names gcloud and assets.arn', () => {
@@ -43,6 +45,8 @@ test('cloud-context names gcloud and assets.arn', () => {
   for (const word of ['gcloud', 'assets.arn']) {
     assert.ok(text.includes(word), `cloud-context must name ${word}`);
   }
+  assert.match(text, /one `or` filter over `asset_arn`, `container_asset_arn` and `asset_id`/);
+  assert.doesNotMatch(text, /join `costs\.asset_id` to `assets\.arn`/);
 });
 
 test('hunt names gcloud and usage_charges_only', () => {
@@ -80,13 +84,17 @@ test('hunt spells each resource name form with the full prefix', () => {
   assert.doesNotMatch(text, /addresses\/<name>/);
   assert.doesNotMatch(text, /<regions\/<region>/);
   assert.match(text, /Never use the `selfLink` URL/);
-  assert.match(text, /disk, address and project number forms follow the data contract, and no billing export confirmed them/);
+  assert.match(text, /disk, address and project number forms are not confirmed against a billing export/);
+  assert.doesNotMatch(text, /data contract/);
 });
 
 test('hunt filters costs with an or over the three asset fields', () => {
   const text = skill('cxm-hunt');
   assert.match(text, /one `or` filter over `costs\.asset_arn`, `costs\.container_asset_arn` and `costs\.asset_id`/);
   assert.match(text, /`costs\.usage_charges_only`/);
+  assert.match(text, /`costs\.billing_currency` as a dimension/);
+  assert.match(text, /convert no currency/i);
+  assert.match(text, /Sum only amounts of one `costs\.billing_currency`/);
 });
 
 test('hunt reads the project number and each numeric id from gcloud', () => {
@@ -121,14 +129,20 @@ test('hunt falls back to assets.arn with endsWith and location filters', () => {
   assert.match(text, /global address: `arn` contains `\/global\/`/);
   assert.match(text, /The values are `\/projects\/<project number>\/` and `\/projects\/<project>\/`/);
   assert.match(text, /with no project number: its `arn` holds the project id/);
-  assert.match(text, /snapshot: `arn` contains `\/projects\/<project>\/global\/`/);
+  assert.match(text, /snapshot: `arn` contains `\/global\/snapshots\/`/);
+  assert.match(text, /`\/snapshots\/<name>` and `\/snapshots\/<id>`/);
+  assert.match(text, /gcloud compute snapshots describe <name> --project <project> --format="value\(id\)"/);
+  assert.match(text, /For every resource, add one more `arn` contains filter/);
   assert.doesNotMatch(text, /`arn` contains `\/projects\/<project>\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/<name>`/);
 });
 
 test('hunt calls a finding unmeasured when both lookups return nothing, never 0', () => {
   const text = skill('cxm-hunt');
-  assert.match(text, /When both queries return no row, the finding is `unmeasured`\. Never price it at 0/);
+  assert.match(text, /When both queries return no row, the finding is `unmeasured`\. Surface an `unmeasured` finding/);
+  assert.match(text, /Never price it at 0/);
+  assert.match(text, /or `unmeasured` for a Google Cloud Platform finding/);
+  assert.match(text, /so each finding has a \$\/mo number, or is `unmeasured`/);
 });
 
 test('hunt and cost-drivers use costs.sum_current_unblended_cost', () => {
@@ -151,9 +165,13 @@ test('hunt prices a stopped VM from its disks and addresses, and the saving as t
   assert.match(text, /billed cost over the last 30 days is the monthly saving/);
   assert.match(text, /disk `source` is a `selfLink` URL\. Take the disk name and its zone or region from it/);
   assert.match(text, /source` holds `regions\/`, the disk is a regional disk/);
-  assert.match(text, /Get the disk id as the step above says/);
+  assert.match(text, /Get the disk id with the zonal disk or regional disk `describe` command of the list of numeric ids/);
+  assert.doesNotMatch(text, /the step above|the list above/);
   assert.doesNotMatch(text, /Keep `projects\/<project>\/zones/);
   assert.match(text, /gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value\(name,region,id\)"/);
+  assert.match(text, /`autoDelete` false survives the VM/);
+  assert.match(text, /gcloud compute addresses delete/);
+  assert.match(text, /disks\[\]\.autoDelete/);
   assert.match(text, /`region` prints a URL: use its last segment/);
   assert.match(text, /empty `region` means a global address/);
 });
@@ -162,6 +180,7 @@ test('cost-drivers queries billing_currency and adds no two currencies', () => {
   const text = skill('cxm-cost-drivers');
   assert.match(text, /"costs\.billing_currency", "costs\.product_service_name"/);
   assert.match(text, /Use `costs\.billing_currency` as the only dimension/);
-  assert.match(text, /show each currency on its own line/);
+  assert.match(text, /once for each currency, with a `costs\.billing_currency` equals filter/);
+  assert.match(text, /show one ranked list for each currency/);
   assert.match(text, /Never add amounts of different currencies/);
 });

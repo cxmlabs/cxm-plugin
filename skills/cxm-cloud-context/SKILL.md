@@ -85,8 +85,8 @@ Base answer at full depth, then plugin data on top — that ordering is what put
 
 **Google Cloud Platform.** An asset of Google Cloud Platform has `cloud_provider_id` = `gcp` in `assets`.
 Its `assets.arn` is the full resource name, and `assets.asset_id` is only the last segment of it. Many
-resources share a last segment, so filter on `assets.arn`, never on `assets.asset_id`. To get the cost
-of such an asset, join `costs.asset_id` to `assets.arn`.
+resources share a last segment, so filter on `assets.arn`, never on `assets.asset_id`. Its `costs.asset_id` is the same full
+resource name. To get its cost, query `costs` with one `or` filter over `asset_arn`, `container_asset_arn` and `asset_id`, each equal to its `assets.arn`.
 
 ## Drawing how things connect (diagram data)
 

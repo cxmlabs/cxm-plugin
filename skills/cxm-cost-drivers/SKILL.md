@@ -69,7 +69,7 @@ Show the credits on their own line. Run the same query with `line_item_type` equ
 Use `costs.billing_currency` as the only dimension. This gives one total for each currency.
 Add `costs.billing_currency` as a dimension to the query of the cost before credits.
 Each row keeps its own currency. A dataset can hold billing accounts in different currencies.
-When the rows hold more than one `billing_currency`, show each currency on its own line.
+When the credits query returns more than one `billing_currency`, run the query below once for each currency, with a `costs.billing_currency` equals filter, and show one ranked list for each currency.
 Never add amounts of different currencies. Convert no currency.
 For the **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
 
@@ -126,7 +126,7 @@ The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_
   bq query --use_legacy_sql=false 'SELECT service.description AS service_name, SUM(cost) AS cost_before_credits,
     SUM(IFNULL((SELECT SUM(amount) FROM UNNEST(credits)), 0)) AS credits
     FROM `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`
-    WHERE invoice.month = "202611" GROUP BY service_name ORDER BY cost_before_credits DESC'
+    WHERE invoice.month = "YYYYMM" GROUP BY service_name ORDER BY cost_before_credits DESC'
   ```
   Show the credits on their own line.
 
