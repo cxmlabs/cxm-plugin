@@ -27,3 +27,5 @@ are the same act.
   fast, and must never fail a session.
 
 <!-- /bmad:context -->
+
+- `schema-snapshot.mjs` — `make schema` refreshes `test/fixtures/cxm-schema.json`. `test/skill-schema.test.js` imports its extractor.

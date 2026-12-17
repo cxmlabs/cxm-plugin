@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { priceSpec, rateDatasourcesResult, rateDimensionsResult, unitRate, unitRateResult, unitRateSpec } from '../src/commands/price.js';
 import { classifyError } from '../src/lib/telemetry.js';
-import { RATE_DIMENSIONS_LIMIT, buildPricingQuery, buildRateDatasourcesQuery, buildRateDimensionsQuery, buildUnitRateQuery, summarizePricing } from '../src/lib/pricing.js';
+import { buildPricingQuery, summarizePricing } from '../src/lib/pricing.js';
+import { RATE_LIST_LIMIT, buildRateDatasourcesQuery, buildRateDimensionsQuery, buildUnitRateQuery } from '../src/lib/unit-rates.js';
 
 const C = 'pricing_rates';
 const row = (model, term, rate, unit = 'Hrs') => ({
@@ -145,23 +146,23 @@ test('prices a third-party datasource from the published rate', () => {
     dimensions: ['dimension', 'unit', 'billing_period'].map((m) => `${R}.${m}`),
     filters: [{ member: `${R}.datasource`, operator: 'equals', values: ['ci'] }, { member: `${R}.unit_rate_usd`, operator: 'set' }],
     order: [[`${R}.billing_period`, 'desc'], [`${R}.dimension`, 'asc']],
-    limit: RATE_DIMENSIONS_LIMIT + 1,
+    limit: RATE_LIST_LIMIT + 1,
   });
   const listed = rateDimensionsResult(listing, [{ [`${R}.dimension`]: 'runner_linux', [`${R}.unit`]: 'minute', [`${R}.billing_period`]: '2026-10' }], { organization: 'org' });
   assert.deepEqual(listed.dimensions, [{ dimension: 'runner_linux', unit: 'minute', billing_period: '2026-10' }]);
   assert.equal(listed.limit_reached, false);
-  const full = Array.from({ length: RATE_DIMENSIONS_LIMIT }, () => ({}));
-  const over = Array.from({ length: RATE_DIMENSIONS_LIMIT + 1 }, () => ({}));
+  const full = Array.from({ length: RATE_LIST_LIMIT }, () => ({}));
+  const over = Array.from({ length: RATE_LIST_LIMIT + 1 }, () => ({}));
   assert.equal(rateDimensionsResult(listing, full, { organization: 'org' }).limit_reached, false);
   const cut = rateDimensionsResult(listing, over, { organization: 'org' });
   assert.equal(cut.limit_reached, true);
-  assert.equal(cut.dimensions.length, RATE_DIMENSIONS_LIMIT);
+  assert.equal(cut.dimensions.length, RATE_LIST_LIMIT);
   assert.equal(rateDimensionsResult(listing, [], { organization: 'org' }).result, 'no_rate_found');
   assert.deepEqual(buildRateDatasourcesQuery(), {
     dimensions: [`${R}.datasource`],
     filters: [{ member: `${R}.unit_rate_usd`, operator: 'set' }],
     order: [[`${R}.datasource`, 'asc']],
-    limit: RATE_DIMENSIONS_LIMIT + 1,
+    limit: RATE_LIST_LIMIT + 1,
   });
   assert.deepEqual(rateDatasourcesResult([{ [`${R}.datasource`]: 'ci' }], { organization: 'org' }).datasources, ['ci']);
   assert.equal(rateDatasourcesResult([], { organization: 'org' }).result, 'no_rate_found');
@@ -169,7 +170,7 @@ test('prices a third-party datasource from the published rate', () => {
   assert.equal(rateDatasourcesResult(full, { organization: 'org' }).limit_reached, false);
   const cutNames = rateDatasourcesResult(over, { organization: 'org' });
   assert.equal(cutNames.limit_reached, true);
-  assert.equal(cutNames.datasources.length, RATE_DIMENSIONS_LIMIT);
+  assert.equal(cutNames.datasources.length, RATE_LIST_LIMIT);
 });
 
 test('price dispatches on the datasource and dimension flags and checks the quantity', async () => {
@@ -195,6 +196,11 @@ test('price dispatches on the datasource and dimension flags and checks the quan
     await unitRate(config, ['--datasource', 'ci', '--dimension', 'runner_linux', '--quantity', '120']);
     await unitRate(config, ['--datasource', 'ci', '--dimension', 'missing']);
     await assert.rejects(unitRate(config, ['--datasource', 'ci', '--dimension', 'x', '--quantity', 'abc']), (e) => classifyError(e) === 'bad_input');
+    const failWith = (error) => { globalThis.fetch = async () => new Response(JSON.stringify({ error }), { status: 400 }); };
+    failWith(`Cube '${R}' not found for path '${R}.datasource'`);
+    for (const argv of [['--datasource'], ['--datasource', 'ci'], ['--datasource', 'ci', '--dimension', 'x']]) await unitRate(config, argv);
+    failWith(`'unit_rate_usd' not found for path '${R}.unit_rate_usd'`);
+    await assert.rejects(unitRate(config, ['--datasource']), /not found for path/);
   } finally {
     globalThis.fetch = real;
     console.log = logs;
@@ -206,5 +212,5 @@ test('price dispatches on the datasource and dimension flags and checks the quan
   assert.equal(printed[2].unit_rate_usd, '0.008');
   assert.equal(printed[2].quantity, 120);
   assert.equal(printed[3].result, 'no_rate_found');
-  assert.equal(printed.length, 4);
+  assert.deepEqual(printed.slice(4).map((x) => x.result), ['no_rate_found', 'no_rate_found', 'no_rate_found']);
 });

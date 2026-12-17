@@ -130,12 +130,36 @@ test('no tracked file names an internal dataset', () => {
   assert.deepEqual(offenders, [], 'query the dataset by its published name (cxm analytics schema), not the cube behind it');
 });
 
+// The platform removed these three names, so a query that sends one gets no rows, only an error.
+test('no shipped text names a dataset or a field that the asset rename removed', () => {
+  const offenders = tracked('*')
+    .filter((p) => /^(bin|src|skills|hooks|commands)\//.test(p))
+    .filter((p) => words(read(p)).some((w) => w === 'resource_map' || w === 'resource_id') || /\bopportunities\.resource_type\b/.test(read(p)));
+  assert.deepEqual(offenders, [], 'send asset_map, asset_id and opportunities.asset_type');
+});
+
 // The Node floor is declared twice — package.json "engines" and the startup guard — and they must
 // agree, or the guard waves through a version the code cannot run, or blocks one it can.
 test('the Node guard threshold matches package.json engines', () => {
   const floor = JSON.parse(read('package.json')).engines.node.match(/(\d+)/)[1];
   const guard = read('src/lib/node-guard.js').match(/MIN_MAJOR\s*=\s*(\d+)/)[1];
   assert.equal(guard, floor, 'src/lib/node-guard.js MIN_MAJOR must equal package.json engines.node');
+});
+
+// Two rules that disagree make an agent obey the one it reads first. The phrases are the old rule.
+test('the repository states one rule for the API and the MCP', () => {
+  const flat = (p) => read(p).replace(/\s+/g, ' ').toLowerCase();
+  const oldRule = ['why-cli-not-mcp', 'not an MCP server', 'Do not add an MCP server', 'future MCP wrapper', 'do NOT use MCP'];
+  for (const path of tracked('*.md').filter((p) => p !== 'CHANGELOG.md')) {
+    for (const phrase of oldRule) assert.ok(!flat(path).includes(phrase.toLowerCase()), `${path} holds "${phrase}"`);
+  }
+  const agents = flat('AGENTS.md');
+  const durable = agents.slice(agents.lastIndexOf('bmad:context'));
+  assert.ok(durable.includes('docs/api-and-mcp.md'), 'AGENTS.md must name docs/api-and-mcp.md after the last bmad:context marker');
+  for (const [path, text] of [['AGENTS.md', durable], ['docs/api-and-mcp.md', flat('docs/api-and-mcp.md')]]) {
+    assert.match(text, /deterministic[^.]*\bapi\b/, `${path}: a deterministic operation uses the API`);
+    assert.match(text, /needs thinking[^.]*\bmcp\b/, `${path}: an operation that needs thinking uses the MCP`);
+  }
 });
 
 // `files` is what npm puts in the tarball. A directory the plugin loads from and the tarball
@@ -147,4 +171,10 @@ test('package.json files covers every directory the plugin loads from', () => {
     assert.ok(existsSync(join(root, dir)), `${dir} is gone — drop it from this list too`);
     assert.ok(files.includes(dir), `package.json "files" omits ${dir}, so npx installs would not get it`);
   }
+});
+
+test('the cxm-connect-aws skill keeps Terraform state out of the commit it suggests', () => {
+  const skill = read('skills/cxm-connect-aws/SKILL.md');
+  assert.match(skill, /\*\.tfstate/);
+  assert.doesNotMatch(skill, /git add <IaC folder>\/cxm\s*&&/);
 });

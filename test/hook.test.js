@@ -33,6 +33,19 @@ test('Claude Edit payload continues to emit cost context', () => {
   assert.match(result.stdout, /eu-west-3/);
 });
 
+test('a Google Cloud Platform machine type emits one cost context line', () => {
+  const result = runHook('iac-cost', {
+    tool_input: {
+      file_path: 'main.tf',
+      new_string: 'resource "google_compute_instance" "web" {\n  machine_type = "e2-standard-4"\n  zone = "us-central1-a"\n}',
+    },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stdout.trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.match(JSON.parse(lines[0]).hookSpecificOutput.additionalContext, /e2-standard-4/);
+});
+
 test('Codex apply_patch CloudFormation edit emits cost context', () => {
   const result = runHook('iac-cost', {
     tool_input: {

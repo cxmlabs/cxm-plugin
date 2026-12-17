@@ -6,8 +6,19 @@ fixes, including security fixes.
 
 ## Unreleased
 
-- `cxm price --datasource`: lists the datasources with a published rate, then the dimensions and units
-  of one datasource, and prices a third-party metered service by dimension and unit.
+- `cxm price --datasource`: lists the datasources with a published rate, then the dimensions and units of one datasource, and prints the published rate of one dimension. With no published rate it prints `result: no_rate_found`.
+- `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count` and no `--hours`. It ignores `--os`, `--engine`, `--deployment` and `--tenancy`, and says so on stderr. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
+- Cost hook after a Terraform edit: it finds the `machine_type` of a Google Cloud Platform resource, takes its region from `zone`, and gives the `cxm price --service gce` command. The example command is now `cxm price --service <service> --instance-type <type> --region <region>`, with the region the scan found.
+- `/cxm-agent-plugin:connect` and the `cxm-connect` skill: one entry point to connect a cloud or a tool, the first time or later. It checks the session, reads the discovery result when it exists, skips what is already connected, and connects only after your "yes".
+- `cxm-connect-aws`: writes the standard CloudExMachina Terraform module next to your code, shows the plan and the permissions it grants, applies only after your "yes", and suggests a commit. It never commits.
+- `cxm install`: after a sign-in in a terminal, when no cloud is connected, it says what comes next and, on Enter, opens Claude Code or Codex on the connect command. With `--yes`, without a terminal, after a failed sign-in or when a cloud is connected, it prints the command to run.
+- `cxm connect values|register|open`: prints the values for the integration code, registers an AWS connection and checks it, and opens the connection page of a Git host or a tool.
+- `cxm cost-result`: computes the amounts, totals and grades of a cost-of-change result from its tagged lines.
+  It prints what moves and, apart, what might move after the merge.
+  `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
+- `cxm-cost-of-change`: lists the lines of a code change first, then gives one range in dollars per month, with each amount from `cxm cost-result`.
+- `cxm mcp`: lists the tools of the hosted CxM MCP and calls one of them, with the session of `cxm login`.
+- Telemetry: each `cxm cost-result` run sends one event with the shape of the result, and no content unless you set `CXM_TELEMETRY=full`. `docs/privacy.md` lists its fields.
 
 - Auto-update: the installer asks once whether to keep the plugin up to date. On yes, Claude Code's
   plugin auto-update is on for the CXM marketplace and Codex is refreshed at a session start, once a
@@ -20,10 +31,12 @@ fixes, including security fixes.
   reply; a `cube-chart` block runs its query with your session first. The `rich_visuals` setting
   turns the in-reply drawing off.
 
+- A read is repeated after HTTP 502, 503 or 504, at most five times, except the `cxm context` search. A write is sent once.
 - `cxm install`: one command, `npx @cloudexmachina/cxm@latest install`, installs the plugin into
   Claude Code and Codex, signs in, and on a re-run updates to the latest version.
 - Releases run in CI: a `patch|minor|major` dispatch opens the version-bump PR; merging it tags,
   releases on GitHub, and stages the npm version for a 2FA approval.
+- `cxm resolve` and the skills read the asset map and the asset cost by the published names, `asset_map` and `asset_id`.
 
 ## 0.1.0 — first public release
 

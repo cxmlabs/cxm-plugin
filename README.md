@@ -24,6 +24,7 @@ npx @cloudexmachina/cxm@latest install
 It finds Claude Code and Codex on your machine, shows the commands it will run, installs the
 plugin into each, then opens your browser to sign in. Run it again to update. Options:
 `--agent claude|codex`, `--yes` (no confirmation), `--no-login`. Requires Node.js 22 or later.
+After the sign-in, when your organization has no cloud connected, it offers to open your agent on the connect command.
 
 ### Or by hand
 
@@ -162,8 +163,8 @@ A pre-existing file there that CXM did not install makes setup fail rather than 
 
 ## The CLI is for the agent, not for you
 
-After setup and `cxm login`, a skill runs every command. The datasets and the REST API are the
-interface; the CLI carries your session and prints the answer. It does not compute — joins,
+After setup and `cxm login`, a skill runs every command. The datasets, the REST API and the hosted MCP
+are the interface; the CLI carries your session and prints the answer. It does not compute — joins,
 aggregation and derived figures stay in the platform.
 
 ```bash
@@ -171,6 +172,7 @@ cxm whoami                             # did the login work?
 cxm analytics schema                   # which datasets exist
 cxm analytics schema <dataset>         # the fields of one dataset
 cxm analytics query '<cubejs-json>'    # the agent writes this
+cxm mcp                                # the tools of the hosted MCP
 ```
 
 ## Charts and diagrams
@@ -197,7 +199,8 @@ cxm viz mermaid diagram.mmd --color
 ## Privacy
 
 The plugin sends pseudonymous usage analytics: which `cxm` command ran, how long it took, whether it
-succeeded, versions, a random machine id and your organization id. When a session used CXM, it also
+succeeded, versions, a random machine id and your organization id. A `cxm cost-result` run also sends the
+shape of its result: counts, grades and buckets, and no amount. When a session used CXM, it also
 sends one summary of that session: which skills and commands ran, tool names, errors, token counts and
 cost. If the plugin itself crashes, it sends a sanitized crash report. It never sends your prompts, answers, cloud data, query results, resource identifiers or file
 contents, unless you choose to share session content with `CXM_TELEMETRY=full`. Opt out of everything

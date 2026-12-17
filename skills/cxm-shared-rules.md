@@ -20,11 +20,25 @@ measures, dimensions and segments. You write the query. No example in a skill is
 
 - **Lead with the answer** in one line, ELI14 — plain and direct — then the few numbers that matter.
 - **Speak plainly.** Never show dataset, field, segment or status codes (`in_execution`, `wont_do`, `not_dismissed`, `assigned_to`). Say "in progress", "won't do", "hidden because dismissed", "not assigned". Answer in the user's language.
-- **Exception for a pull request body.** A table that a skill writes into a pull request body may name datasets, routes, filters and route error codes, so that a reviewer can run each lookup again.
+- **Exception for a structured result or a document that a caller publishes.** A cost-of-change result and a table of a document that a caller publishes may name datasets, routes, filters and route error codes, so that a reader can run each lookup again.
 - **Answer the question asked.** Cut trivia that doesn't bear on it (backup retention, deletion protection, tags, restating the same fact twice). Dive into detail only *after* the answer, and only where it helps.
 - **For cost/number answers:** give the total and each item's **% of total**, not just raw figures, so the shape is obvious.
 - **Attribution:** the data comes from CloudExMachina — convey it once, naturally, woven in. **Never** a standalone `Data: CloudExMachina` line.
 - On "Not logged in" / "Session expired", tell the user to run `cxm login`.
+
+## Recommendations
+
+- **Check what depends on a change before you recommend it.** Every recommendation that changes
+  a configuration or a resource has dependents. Find the dependents of the change that you propose.
+  Look in CxM first: the `cxm-repo-graph` dependency links and the `cxm-cloud-context` tribal
+  knowledge. Then use read-only calls, and check each dependent. Say what the change breaks or removes, and how to
+  replace it.
+- **A saving never exceeds the spend it comes from.** Measure the current spend of the same scope
+  (same resources, same period) first. A saving is a share of that spend, never more.
+- **Check each figure against its own total.** Compare a part (one bucket, one usage type, one
+  month) with a total of the same measure, segments and period. For `costs`, use the
+  `usage_charges_only` segment on both (credits and refunds are negative rows). A part is never larger than
+  that total. If it is, the query is wrong: fix it before you answer.
 
 ## Visuals
 

@@ -31,6 +31,14 @@ directory the plugin loads from that `package.json`'s `files` omits.
 entry that stops installing the repository root, and a hook command that resolves only one
 harness's plugin-root placeholder.
 
+## Skill fields and the schema
+
+`skill-schema.test.js` checks every `<dataset>.<field>` in `skills/` against
+`fixtures/cxm-schema.json`, and checks that a query puts each field where the schema puts it
+(measure, dimension, segment, time dimension). `make schema` refreshes the snapshot from the
+backend for the datasets the skills name, and fails on a dataset the backend does not have. A
+dotted word that is not a dataset goes in `NOT_DATASETS` in `scripts/schema-snapshot.mjs`.
+
 ## Known pitfalls
 
 - The parse sweep is what covers `scripts/` and the hook paths. `node --test` only parses files a

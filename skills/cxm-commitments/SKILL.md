@@ -37,20 +37,20 @@ For a database or other Reservation buy, read the fleet sizing. It returns one r
 group, with all sizing precomputed:
 
 ```bash
-cxm analytics query '{"measures":["ri_reservation_sizing_view.current_od_monthly_usd","ri_reservation_sizing_view.gross_savings_monthly_usd","ri_reservation_sizing_view.gross_savings_annual_usd"],"dimensions":["ri_reservation_sizing_view.buy_quantity_floor","ri_reservation_sizing_view.buy_quantity_breakeven","ri_reservation_sizing_view.seasonal_trough_ratio","ri_reservation_sizing_view.single_month_divergence_ratio","ri_reservation_sizing_view.commitment_group_id","ri_reservation_sizing_view.service","ri_reservation_sizing_view.buy_instance_type","ri_reservation_sizing_view.region","ri_reservation_sizing_view.engine","ri_reservation_sizing_view.lease_contract_length","ri_reservation_sizing_view.purchase_option"]}'
+cxm analytics query '{"measures":["reservation_sizing_view.current_od_monthly_usd","reservation_sizing_view.gross_savings_monthly_usd","reservation_sizing_view.gross_savings_annual_usd"],"dimensions":["reservation_sizing_view.commitment_purchase_quantity_floor","reservation_sizing_view.commitment_purchase_quantity_breakeven","reservation_sizing_view.seasonal_trough_ratio","reservation_sizing_view.single_month_divergence_ratio","reservation_sizing_view.commitment_group_id","reservation_sizing_view.service","reservation_sizing_view.buy_instance_type","reservation_sizing_view.region","reservation_sizing_view.engine","reservation_sizing_view.lease_contract_length","reservation_sizing_view.purchase_option"]}'
 ```
 
 Size at the demand floor. Never reserve idle or dark-DR capacity. The related signals and the
 coverage trend show the prerequisites and whether Commitment coverage grows or decays:
 
 ```bash
-cxm analytics query '{"measures":["ri_opt_signals_view.resource_count","ri_opt_signals_view.monthly_cost_usd"],"dimensions":["ri_opt_signals_view.commitment_group_id","ri_opt_signals_view.check_name"]}'
-cxm analytics query '{"measures":["ri_coverage_trend_view.node_od_equivalent_total","ri_coverage_trend_view.commitment_covered_paid","ri_coverage_trend_view.on_demand_paid"],"dimensions":["ri_coverage_trend_view.commitment_group_id"],"timeDimensions":[{"dimension":"ri_coverage_trend_view.billing_month","granularity":"month","dateRange":"last 6 months"}]}'
+cxm analytics query '{"measures":["reservation_opt_signals_view.asset_count","reservation_opt_signals_view.monthly_cost_usd"],"dimensions":["reservation_opt_signals_view.commitment_group_id","reservation_opt_signals_view.detector"]}'
+cxm analytics query '{"measures":["reservation_coverage_trend_view.node_od_equivalent_total","reservation_coverage_trend_view.commitment_covered_paid","reservation_coverage_trend_view.on_demand_paid"],"dimensions":["reservation_coverage_trend_view.commitment_group_id"],"timeDimensions":[{"dimension":"reservation_coverage_trend_view.billing_month","granularity":"month","dateRange":"last 6 months"}]}'
 ```
 
 When a signal flags idle, oversized, or migratable Assets, name it in the summary as cleanup to
-sequence before the buy — delete idle capacity, do not reserve it — and quote the signal's resource
-count. A non-reservable SKU (for example Aurora Serverless ACU usage) does not change the buy for the
+sequence before the buy — delete idle capacity, do not reserve it — and quote the signal's
+`asset_count`. A non-reservable SKU (for example Aurora Serverless ACU usage) does not change the buy for the
 reservable groups: still reserve the durable reservable core, and separately note that the
 non-reservable spend is capped by autoscaling, not a reservation.
 
@@ -85,8 +85,8 @@ is zero or negative, never because the estate already holds a lot. State the res
   the 1yr rung stays cash-light on the surge. Drop a rung whose residual is 0. For a Reservation buy,
   preserve each group's supplied term and purchase option.
 - A Reservation buy line copies `commitment_group_id` verbatim from its fleet-sizing row. Its
-  quantity is that row's `buy_quantity_floor` (or `buy_quantity_breakeven`): instances of
-  `buy_instance_type`. Never use `reserve_quantity_*` as a quantity — it counts normalized units.
+  quantity is that row's `commitment_purchase_quantity_floor` (or
+  `commitment_purchase_quantity_breakeven`): instances of `buy_instance_type`. Never use `reserve_quantity_*` as a quantity — it counts normalized units.
   Drop a group whose buy quantity is 0. Copy the row's `current_od_monthly_usd` onto its line.
 - Drop a Reserved group whose gross savings are below $50/mo: the purchase effort outweighs the
   saving. Drop a group whose low `seasonal_trough_ratio` or high `single_month_divergence_ratio`

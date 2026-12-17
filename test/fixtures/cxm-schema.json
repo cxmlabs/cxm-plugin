@@ -1,0 +1,1893 @@
+{
+  "assets": {
+    "measures": [
+      {
+        "name": "count",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_unblended_cost",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "arn",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "icon_filepath",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "asset_id",
+        "type": "string"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "asset_type_hri",
+        "type": "string"
+      },
+      {
+        "name": "inventory_status",
+        "type": "string"
+      },
+      {
+        "name": "last_seen_at",
+        "type": "time"
+      }
+    ],
+    "segments": []
+  },
+  "billing_commitment_risk": {
+    "measures": [
+      {
+        "name": "sum_total_discount_usd",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "management_account_id",
+        "type": "string"
+      },
+      {
+        "name": "payer_account_id",
+        "type": "string"
+      },
+      {
+        "name": "product_code",
+        "type": "string"
+      },
+      {
+        "name": "billing_month",
+        "type": "time"
+      },
+      {
+        "name": "commitment_risk_level",
+        "type": "string"
+      },
+      {
+        "name": "has_active_pra",
+        "type": "boolean"
+      },
+      {
+        "name": "effective_discount_rate_pct",
+        "type": "number"
+      },
+      {
+        "name": "spend_declining_trend",
+        "type": "boolean"
+      }
+    ],
+    "segments": []
+  },
+  "cloud_topology_accounts": {
+    "measures": [
+      {
+        "name": "account_count",
+        "type": "number"
+      },
+      {
+        "name": "monthly_cost_usd",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "application_id",
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "type": "string"
+      },
+      {
+        "name": "org_hierarchy_path_str",
+        "type": "string"
+      },
+      {
+        "name": "primary_regions_str",
+        "type": "string"
+      },
+      {
+        "name": "account_rank_by_spend",
+        "type": "number"
+      }
+    ],
+    "segments": []
+  },
+  "cloud_topology_per_cloud": {
+    "measures": [
+      {
+        "name": "account_count",
+        "type": "number"
+      },
+      {
+        "name": "organizational_unit_count",
+        "type": "number"
+      },
+      {
+        "name": "ou_count",
+        "type": "number"
+      },
+      {
+        "name": "active_region_count",
+        "type": "number"
+      },
+      {
+        "name": "monthly_cost_usd",
+        "type": "number"
+      },
+      {
+        "name": "cost_share_pct",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "top_regions_str",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "cloud_topology_posture": {
+    "measures": [
+      {
+        "name": "cloud_count",
+        "type": "number"
+      },
+      {
+        "name": "total_account_count",
+        "type": "number"
+      },
+      {
+        "name": "total_monthly_cost_usd",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "posture",
+        "type": "string"
+      },
+      {
+        "name": "dominant_cloud",
+        "type": "string"
+      },
+      {
+        "name": "snapshot_at",
+        "type": "time"
+      }
+    ],
+    "segments": []
+  },
+  "commitment_details_table": {
+    "measures": [
+      {
+        "name": "lifetime_savings",
+        "type": "number"
+      },
+      {
+        "name": "avg_usage_rate",
+        "type": "number"
+      },
+      {
+        "name": "count",
+        "type": "number"
+      },
+      {
+        "name": "hourly_commitment",
+        "type": "number"
+      },
+      {
+        "name": "mtd_savings",
+        "type": "number"
+      },
+      {
+        "name": "normalized_instances_count",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_group_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_cloud_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "instance_size",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "segment",
+        "type": "string"
+      },
+      {
+        "name": "commitment_type",
+        "type": "string"
+      },
+      {
+        "name": "lease_contract_term",
+        "type": "string"
+      },
+      {
+        "name": "upfront",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "end_date",
+        "type": "time"
+      },
+      {
+        "name": "start_date",
+        "type": "time"
+      }
+    ],
+    "segments": []
+  },
+  "commitment_ladder": {
+    "measures": [
+      {
+        "name": "mct_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "redline_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "ideal_commitment_level_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "redline_covered_ode_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "ideal_commitment_level_covered_ode_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "covered_ode_hourly_usd",
+        "type": "number"
+      },
+      {
+        "name": "discount_rate",
+        "type": "number"
+      },
+      {
+        "name": "redline_discount_rate",
+        "type": "number"
+      },
+      {
+        "name": "mcr",
+        "type": "number"
+      },
+      {
+        "name": "esr",
+        "type": "number"
+      },
+      {
+        "name": "free_band_annual_usd",
+        "type": "number"
+      },
+      {
+        "name": "redline_keep_annual_usd",
+        "type": "number"
+      },
+      {
+        "name": "risk_band_annual_usd",
+        "type": "number"
+      },
+      {
+        "name": "unreachable_band_annual_usd",
+        "type": "number"
+      },
+      {
+        "name": "billing_hours_count",
+        "type": "number"
+      },
+      {
+        "name": "on_demand_hours_count",
+        "type": "number"
+      },
+      {
+        "name": "expected_window_hours",
+        "type": "number"
+      },
+      {
+        "name": "hour_coverage_pct",
+        "type": "number"
+      },
+      {
+        "name": "basis_usable",
+        "type": "number"
+      },
+      {
+        "name": "window_end_lag_hours",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "segment",
+        "type": "string"
+      },
+      {
+        "name": "window_key",
+        "type": "string"
+      },
+      {
+        "name": "window_start",
+        "type": "time"
+      },
+      {
+        "name": "window_end",
+        "type": "time"
+      },
+      {
+        "name": "is_measured_shape",
+        "type": "boolean"
+      }
+    ],
+    "segments": []
+  },
+  "commitment_rate_ladder": {
+    "measures": [
+      {
+        "name": "rate_1yr_no_upfront",
+        "type": "number"
+      },
+      {
+        "name": "rate_3yr_no_upfront",
+        "type": "number"
+      },
+      {
+        "name": "rate_3yr_all_upfront",
+        "type": "number"
+      },
+      {
+        "name": "priced_share_1yr_no_upfront",
+        "type": "number"
+      },
+      {
+        "name": "priced_share_3yr_no_upfront",
+        "type": "number"
+      },
+      {
+        "name": "priced_share_3yr_all_upfront",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "segment",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "commitments": {
+    "measures": [
+      {
+        "name": "count",
+        "type": "number"
+      },
+      {
+        "name": "hourly_commitment",
+        "type": "number"
+      },
+      {
+        "name": "lifetime_total_savings",
+        "type": "number"
+      },
+      {
+        "name": "lifetime_usage_rate",
+        "type": "number"
+      },
+      {
+        "name": "mtd_savings",
+        "type": "number"
+      },
+      {
+        "name": "normalized_instances_count",
+        "type": "number"
+      },
+      {
+        "name": "realized_hours",
+        "type": "number"
+      },
+      {
+        "name": "realized_savings",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "commitment_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_cloud_id",
+        "type": "string"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_group_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_type",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "segment",
+        "type": "string"
+      },
+      {
+        "name": "instance_size",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_expiration_date",
+        "type": "time"
+      },
+      {
+        "name": "commitment_start_date",
+        "type": "time"
+      },
+      {
+        "name": "commitment_pricing_model",
+        "type": "string"
+      },
+      {
+        "name": "commitment_pricing_term",
+        "type": "string"
+      },
+      {
+        "name": "commitment_status",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "application_id",
+        "type": "string"
+      },
+      {
+        "name": "application_name",
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "costs": {
+    "measures": [
+      {
+        "name": "sum_current_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_blended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_net_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_blended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_net_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_net_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_net_amortized_cost_less_platform_self_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_net_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_usage_amount",
+        "type": "number"
+      },
+      {
+        "name": "sum_unattributed_current_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "record_count",
+        "type": "number"
+      },
+      {
+        "name": "min_billing_day",
+        "type": "number"
+      },
+      {
+        "name": "max_billing_day",
+        "type": "number"
+      },
+      {
+        "name": "sum_list_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_contracted_cost",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "billing_period",
+        "type": "time"
+      },
+      {
+        "name": "billing_day",
+        "type": "time"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "org_hierarchy_path_str",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "product_code",
+        "type": "string"
+      },
+      {
+        "name": "management_account_id",
+        "type": "string"
+      },
+      {
+        "name": "payer_account_id",
+        "type": "string"
+      },
+      {
+        "name": "availability_zone",
+        "type": "string"
+      },
+      {
+        "name": "usage_type",
+        "type": "string"
+      },
+      {
+        "name": "usage_type_normalized",
+        "type": "string"
+      },
+      {
+        "name": "operation",
+        "type": "string"
+      },
+      {
+        "name": "line_item_type",
+        "type": "string"
+      },
+      {
+        "name": "is_marketplace",
+        "type": "boolean"
+      },
+      {
+        "name": "pricing_term",
+        "type": "string"
+      },
+      {
+        "name": "service_category",
+        "type": "string"
+      },
+      {
+        "name": "asset_id",
+        "type": "string"
+      },
+      {
+        "name": "asset_arn",
+        "type": "string"
+      },
+      {
+        "name": "asset_asset_type",
+        "type": "string"
+      },
+      {
+        "name": "container_asset_arn",
+        "type": "string"
+      },
+      {
+        "name": "usage_type_member_id",
+        "type": "string"
+      },
+      {
+        "name": "usage_slice_id",
+        "type": "string"
+      },
+      {
+        "name": "asset_name",
+        "type": "string"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "charge_frequency",
+        "type": "string"
+      },
+      {
+        "name": "billing_currency",
+        "type": "string"
+      },
+      {
+        "name": "commitment_discount_id",
+        "type": "string"
+      },
+      {
+        "name": "commitment_discount_category",
+        "type": "string"
+      },
+      {
+        "name": "application_id",
+        "type": "string"
+      },
+      {
+        "name": "application_name",
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "type": "string"
+      },
+      {
+        "name": "has_boto3_access",
+        "type": "boolean"
+      }
+    ],
+    "segments": [
+      "usage_charges_only"
+    ]
+  },
+  "cur_reach": {
+    "measures": [
+      {
+        "name": "latest_day",
+        "type": "number"
+      },
+      {
+        "name": "earliest_day",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "github_costs": {
+    "measures": [
+      {
+        "name": "sum_quantity",
+        "type": "number"
+      },
+      {
+        "name": "sum_discount_quantity",
+        "type": "number"
+      },
+      {
+        "name": "sum_gross_amount",
+        "type": "number"
+      },
+      {
+        "name": "sum_discount_amount",
+        "type": "number"
+      },
+      {
+        "name": "sum_net_amount",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "usage_date",
+        "type": "time"
+      },
+      {
+        "name": "billing_period",
+        "type": "time"
+      },
+      {
+        "name": "org",
+        "type": "string"
+      },
+      {
+        "name": "repository_name",
+        "type": "string"
+      },
+      {
+        "name": "product",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "sku",
+        "type": "string"
+      },
+      {
+        "name": "unit_type",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "github_workflow_costs": {
+    "measures": [
+      {
+        "name": "billable_minutes",
+        "type": "number"
+      },
+      {
+        "name": "quantity",
+        "type": "number"
+      },
+      {
+        "name": "gross_amount",
+        "type": "number"
+      },
+      {
+        "name": "net_amount",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "usage_date",
+        "type": "time"
+      },
+      {
+        "name": "billing_period",
+        "type": "time"
+      },
+      {
+        "name": "org",
+        "type": "string"
+      },
+      {
+        "name": "repository_name",
+        "type": "string"
+      },
+      {
+        "name": "sku",
+        "type": "string"
+      },
+      {
+        "name": "workflow_name",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "inventory_crawl_manifest": {
+    "measures": [
+      {
+        "name": "count",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "crawl_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "table_name",
+        "type": "string"
+      },
+      {
+        "name": "sync_time",
+        "type": "time"
+      },
+      {
+        "name": "cron_schedule",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "lambda_functions": {
+    "measures": [
+      {
+        "name": "sum_current_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_net_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_net_amortized_cost",
+        "type": "number"
+      },
+      {
+        "name": "record_count",
+        "type": "number"
+      },
+      {
+        "name": "min_billing_day",
+        "type": "number"
+      },
+      {
+        "name": "max_billing_day",
+        "type": "number"
+      },
+      {
+        "name": "sum_request_count",
+        "type": "number"
+      },
+      {
+        "name": "sum_gb_seconds",
+        "type": "number"
+      },
+      {
+        "name": "sum_arm64_cost",
+        "type": "number"
+      },
+      {
+        "name": "arm64_potential_savings",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "billing_period",
+        "type": "time"
+      },
+      {
+        "name": "billing_day",
+        "type": "time"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "function_name",
+        "type": "string"
+      },
+      {
+        "name": "architecture",
+        "type": "string"
+      },
+      {
+        "name": "charge_type",
+        "type": "string"
+      },
+      {
+        "name": "usage_type",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "metrics_aws_elbv2_load_balancers": {
+    "measures": [
+      {
+        "name": "average",
+        "type": "number"
+      },
+      {
+        "name": "maximum",
+        "type": "number"
+      },
+      {
+        "name": "minimum",
+        "type": "number"
+      },
+      {
+        "name": "sample_count",
+        "type": "number"
+      },
+      {
+        "name": "sum",
+        "type": "number"
+      },
+      {
+        "name": "data_points_count",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "timestamp",
+        "type": "time"
+      },
+      {
+        "name": "dimension_value",
+        "type": "string"
+      },
+      {
+        "name": "metric_name",
+        "type": "string"
+      },
+      {
+        "name": "unit",
+        "type": "string"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "arn",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "network_topology_graph": {
+    "measures": [
+      {
+        "name": "sum_bytes_30d",
+        "type": "number"
+      },
+      {
+        "name": "count",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "element_id",
+        "type": "string"
+      },
+      {
+        "name": "element_kind",
+        "type": "string"
+      },
+      {
+        "name": "provider",
+        "type": "string"
+      },
+      {
+        "name": "node_type",
+        "type": "string"
+      },
+      {
+        "name": "edge_type",
+        "type": "string"
+      },
+      {
+        "name": "tier",
+        "type": "string"
+      },
+      {
+        "name": "label",
+        "type": "string"
+      },
+      {
+        "name": "parent_id",
+        "type": "string"
+      },
+      {
+        "name": "source_id",
+        "type": "string"
+      },
+      {
+        "name": "target_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "vpc_id",
+        "type": "string"
+      },
+      {
+        "name": "subnet_id",
+        "type": "string"
+      },
+      {
+        "name": "evidence",
+        "type": "string"
+      },
+      {
+        "name": "meta",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "opportunities": {
+    "measures": [
+      {
+        "name": "count_opportunities",
+        "type": "number"
+      },
+      {
+        "name": "sum_annual_savings",
+        "type": "number"
+      },
+      {
+        "name": "sum_annual_cost_run_rate",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "published_at",
+        "type": "time"
+      },
+      {
+        "name": "opportunity_id",
+        "type": "string"
+      },
+      {
+        "name": "hri_name",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "type": "string"
+      },
+      {
+        "name": "lifecycle_stage",
+        "type": "string"
+      },
+      {
+        "name": "client_decision",
+        "type": "string"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "effort_level",
+        "type": "string"
+      },
+      {
+        "name": "priority_indicator",
+        "type": "string"
+      },
+      {
+        "name": "priority_score",
+        "type": "number"
+      },
+      {
+        "name": "priority_savings_score",
+        "type": "number"
+      },
+      {
+        "name": "priority_effort_score",
+        "type": "number"
+      },
+      {
+        "name": "priority_risk_score",
+        "type": "number"
+      },
+      {
+        "name": "created_at",
+        "type": "time"
+      },
+      {
+        "name": "qualified_at",
+        "type": "time"
+      },
+      {
+        "name": "updated_at",
+        "type": "time"
+      },
+      {
+        "name": "cost_savings_rate",
+        "type": "number"
+      },
+      {
+        "name": "annual_value_captured",
+        "type": "number"
+      },
+      {
+        "name": "annual_value_at_risk",
+        "type": "number"
+      },
+      {
+        "name": "annual_value_at_risk_sort",
+        "type": "number"
+      },
+      {
+        "name": "review_score",
+        "type": "string"
+      },
+      {
+        "name": "reviewed_at",
+        "type": "time"
+      },
+      {
+        "name": "resolved_at",
+        "type": "time"
+      },
+      {
+        "name": "assigned_to",
+        "type": "string"
+      },
+      {
+        "name": "primary_dimension",
+        "type": "string"
+      },
+      {
+        "name": "ticketing_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "ticketing_ticket_key",
+        "type": "string"
+      },
+      {
+        "name": "ticketing_ticket_url",
+        "type": "string"
+      },
+      {
+        "name": "comment_total",
+        "type": "number"
+      },
+      {
+        "name": "comment_unresolved",
+        "type": "number"
+      }
+    ],
+    "segments": [
+      "not_dismissed"
+    ]
+  },
+  "opportunity_kpis": {
+    "measures": [
+      {
+        "name": "count_opportunities",
+        "type": "number"
+      },
+      {
+        "name": "count_candidate",
+        "type": "number"
+      },
+      {
+        "name": "count_in_execution",
+        "type": "number"
+      },
+      {
+        "name": "count_done",
+        "type": "number"
+      },
+      {
+        "name": "count_dismissed",
+        "type": "number"
+      },
+      {
+        "name": "sum_potential_savings_open",
+        "type": "number"
+      },
+      {
+        "name": "sum_annual_value_at_risk",
+        "type": "number"
+      },
+      {
+        "name": "count_measured",
+        "type": "number"
+      },
+      {
+        "name": "sum_annual_savings_captured",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "published_at",
+        "type": "time"
+      },
+      {
+        "name": "lifecycle_stage",
+        "type": "string"
+      },
+      {
+        "name": "client_decision",
+        "type": "string"
+      },
+      {
+        "name": "assigned_to",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "reservation_coverage_trend_view": {
+    "measures": [
+      {
+        "name": "node_od_equivalent_total",
+        "type": "number"
+      },
+      {
+        "name": "on_demand_paid",
+        "type": "number"
+      },
+      {
+        "name": "commitment_covered_paid",
+        "type": "number"
+      },
+      {
+        "name": "reservation_covered_paid",
+        "type": "number"
+      },
+      {
+        "name": "sp_covered_paid",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "billing_month",
+        "type": "time"
+      },
+      {
+        "name": "service",
+        "type": "string"
+      },
+      {
+        "name": "commitment_group_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "engine",
+        "type": "string"
+      },
+      {
+        "name": "instance_family",
+        "type": "string"
+      },
+      {
+        "name": "instance_type",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "reservation_opt_signals_view": {
+    "measures": [
+      {
+        "name": "asset_count",
+        "type": "number"
+      },
+      {
+        "name": "monthly_cost_usd",
+        "type": "number"
+      },
+      {
+        "name": "savings_estimate_usd",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "commitment_group_id",
+        "type": "string"
+      },
+      {
+        "name": "service",
+        "type": "string"
+      },
+      {
+        "name": "instance_family",
+        "type": "string"
+      },
+      {
+        "name": "instance_type",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "engine",
+        "type": "string"
+      },
+      {
+        "name": "detector",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "reservation_sizing_view": {
+    "measures": [
+      {
+        "name": "current_od_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "projected_reserved_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "gross_savings_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "gross_savings_annual_usd",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "service",
+        "type": "string"
+      },
+      {
+        "name": "commitment_group_id",
+        "type": "string"
+      },
+      {
+        "name": "instance_family",
+        "type": "string"
+      },
+      {
+        "name": "instance_type",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "engine",
+        "type": "string"
+      },
+      {
+        "name": "lease_contract_length",
+        "type": "string"
+      },
+      {
+        "name": "purchase_option",
+        "type": "string"
+      },
+      {
+        "name": "discount_rate",
+        "type": "number"
+      },
+      {
+        "name": "breakeven_percentile",
+        "type": "number"
+      },
+      {
+        "name": "od_rate_per_node_hour",
+        "type": "number"
+      },
+      {
+        "name": "reserve_quantity_floor",
+        "type": "number"
+      },
+      {
+        "name": "reserve_quantity_breakeven",
+        "type": "number"
+      },
+      {
+        "name": "buy_instance_type",
+        "type": "string"
+      },
+      {
+        "name": "buy_normalization_size_factor",
+        "type": "number"
+      },
+      {
+        "name": "commitment_purchase_quantity_floor",
+        "type": "number"
+      },
+      {
+        "name": "commitment_purchase_quantity_breakeven",
+        "type": "number"
+      },
+      {
+        "name": "demand_floor",
+        "type": "number"
+      },
+      {
+        "name": "demand_avg",
+        "type": "number"
+      },
+      {
+        "name": "demand_peak",
+        "type": "number"
+      },
+      {
+        "name": "seasonal_trough_month",
+        "type": "string"
+      },
+      {
+        "name": "seasonal_trough_demand",
+        "type": "number"
+      },
+      {
+        "name": "seasonal_trough_ratio",
+        "type": "number"
+      },
+      {
+        "name": "single_month_divergence_ratio",
+        "type": "number"
+      }
+    ],
+    "segments": []
+  },
+  "smells": {
+    "measures": [
+      {
+        "name": "total",
+        "type": "number"
+      },
+      {
+        "name": "total_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "qualified_count",
+        "type": "number"
+      },
+      {
+        "name": "disqualified_count",
+        "type": "number"
+      },
+      {
+        "name": "retired_count",
+        "type": "number"
+      },
+      {
+        "name": "pending_count",
+        "type": "number"
+      },
+      {
+        "name": "done_differently_count",
+        "type": "number"
+      },
+      {
+        "name": "qualified_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "pending_monthly_usd",
+        "type": "number"
+      },
+      {
+        "name": "pending_age_p50_days",
+        "type": "number"
+      },
+      {
+        "name": "pending_age_p95_days",
+        "type": "number"
+      },
+      {
+        "name": "count_detectors",
+        "type": "number"
+      },
+      {
+        "name": "count_assets",
+        "type": "number"
+      },
+      {
+        "name": "first_discovered_at",
+        "type": "number"
+      },
+      {
+        "name": "last_discovered_at",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "smell_id",
+        "type": "string"
+      },
+      {
+        "name": "arn",
+        "type": "string"
+      },
+      {
+        "name": "signal",
+        "type": "string"
+      },
+      {
+        "name": "estimated_monthly_cost",
+        "type": "number"
+      },
+      {
+        "name": "estimated_annual_cost",
+        "type": "number"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "category",
+        "type": "string"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "disqualification_justification",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "disappearance_outcome",
+        "type": "string"
+      },
+      {
+        "name": "disappearance_observed_at",
+        "type": "time"
+      },
+      {
+        "name": "discovered_at",
+        "type": "time"
+      },
+      {
+        "name": "qualified_at",
+        "type": "time"
+      },
+      {
+        "name": "disqualified_at",
+        "type": "time"
+      },
+      {
+        "name": "run_id",
+        "type": "string"
+      },
+      {
+        "name": "retired_by_run_id",
+        "type": "string"
+      },
+      {
+        "name": "disqualification_reason",
+        "type": "string"
+      },
+      {
+        "name": "service_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "detector_evidence",
+        "type": "string"
+      },
+      {
+        "name": "has_detector_evidence",
+        "type": "boolean"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "settled_monthly_cost",
+        "type": "number"
+      }
+    ],
+    "segments": []
+  },
+  "spend_by_service": {
+    "measures": [
+      {
+        "name": "sum_current_unblended_cost",
+        "type": "number"
+      },
+      {
+        "name": "sum_current_amortized_cost",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "billing_period",
+        "type": "time"
+      },
+      {
+        "name": "billing_day",
+        "type": "time"
+      },
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "region",
+        "type": "string"
+      },
+      {
+        "name": "product_service_name",
+        "type": "string"
+      },
+      {
+        "name": "application_id",
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "type": "string"
+      },
+      {
+        "name": "account_name",
+        "type": "string"
+      },
+      {
+        "name": "application_name",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  },
+  "workload_context": {
+    "measures": [
+      {
+        "name": "asset_count",
+        "type": "number"
+      },
+      {
+        "name": "spend_usd_30d",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "cloud_provider_id",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "arn",
+        "type": "string"
+      },
+      {
+        "name": "asset_type",
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "type": "string"
+      },
+      {
+        "name": "is_stateful",
+        "type": "boolean"
+      },
+      {
+        "name": "is_customer_facing",
+        "type": "boolean"
+      },
+      {
+        "name": "compliance_framework",
+        "type": "string"
+      }
+    ],
+    "segments": []
+  }
+}
