@@ -59,9 +59,9 @@ Data. Read the schema, then write your own query.
   analytics query '<json>' [--timeout <s>]      Run a CubeJS-format query
 
 Everything else
-  price --service <ec2|rds|elasticache> --instance-type <t> --region <r>
+  price --service <ec2|rds|elasticache|gce> --instance-type <t> --region <r>
         [--os/--engine/--deployment/--count/--hours]
-                                                On-demand and committed rates for one resource
+                                                On-demand and committed rates for one resource (gce: on-demand only; --count and --hours refused)
   context '<query>' [--limit n] [--category c]  Search the cloud map
   context --pages | --page <path>               List the pages, or read one
   resolve --arn <a> | --address <tf> [--repo r] Identity, cost, owner repository and opportunities
