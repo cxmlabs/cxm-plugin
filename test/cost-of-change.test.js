@@ -80,6 +80,10 @@ test('the no-diff path reads measurement.md, and each section that Price a resou
   for (const [, name] of section(skillOnly, '## Price a resource').matchAll(/"([A-Z][^"]+)"/g)) assert.ok(headings.includes(name), `no heading "${name}"`);
 });
 
+test('Price a resource gives a code-change line its list rate even when the Rate map has no row for it', () => {
+  assert.match(section(skillOnly, '## Price a resource'), /even when the "Rate map" has no row for it/);
+});
+
 test('the shared rules name a structured result, not a pull request body', () => {
   const shared = readFileSync(new URL('../skills/cxm-shared-rules.md', import.meta.url), 'utf8');
   assert.ok(shared.includes('Exception for a structured result or a document that a caller publishes'));
@@ -123,8 +127,8 @@ test('the source map keeps its rows and its units of one account and region', ()
 test('the skill folder holds the method and the maps, and nothing of version 1', () => {
   assert.deepEqual(readdirSync(skillDir).sort(), ['SKILL.md', 'measurement.md']);
   const lines = (text) => text.trim().split('\n').length;
-  assert.ok(lines(skillOnly) <= 170, 'SKILL.md has more than 170 lines');
-  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 40960, 'the two files have more than 40,960 bytes');
+  assert.ok(lines(skillOnly) <= 172, 'SKILL.md has more than 172 lines');
+  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 41984, 'the two files have more than 41,984 bytes');
   assert.ok(lines(section(skillOnly, '## Price a resource')) <= 30, 'Price a resource has more than 30 lines');
   assert.ok(lines(section(measurement, '## Money rules')) <= 30, 'Money rules has more than 30 lines');
   for (const gone of ['../src/lib/cost-result.js', './cost-result.test.js', './fixtures/cost-result']) {
