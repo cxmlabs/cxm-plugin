@@ -71,14 +71,14 @@ For the **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs
 
 ```bash
 cxm analytics query '{
-  "measures": ["costs.sum_unblended_cost"],
+  "measures": ["costs.sum_current_unblended_cost"],
   "dimensions": ["costs.product_service_name"],
   "timeDimensions": [{"dimension": "costs.billing_day", "dateRange": ["FROM", "TODAY"]}],
   "filters": [
     {"member": "costs.cloud_provider_id", "operator": "equals", "values": ["gcp"]},
     {"member": "costs.line_item_type", "operator": "notEquals", "values": ["Credit"]}
   ],
-  "order": {"costs.sum_unblended_cost": "desc"},
+  "order": {"costs.sum_current_unblended_cost": "desc"},
   "limit": 10
 }'
 ```

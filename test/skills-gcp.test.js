@@ -62,18 +62,23 @@ test('hunt takes the projects from gcp account ids and skips a billing account i
 
 test('hunt spells each resource name form with the full prefix', () => {
   const text = skill('cxm-hunt');
-  const prefix = '//compute.googleapis.com/projects/<project>/';
+  const number = '//compute.googleapis.com/projects/<project number>/';
   for (const form of [
     'zones/<zone>/instances/<id>',
-    'zones/<zone>/disks/<name>',
-    'regions/<region>/addresses/<name>',
-    'global/addresses/<name>',
-    'global/snapshots/<name>',
+    'zones/<zone>/disk/<id>',
+    'regions/<region>/disk/<id>',
+    'regions/<region>/addresses/<id>',
+    'global/addresses/<id>',
   ]) {
-    assert.ok(text.includes(prefix + form), `hunt must name ${prefix}${form}`);
+    assert.ok(text.includes(number + form), `hunt must name ${number}${form}`);
   }
+  assert.ok(text.includes('//compute.googleapis.com/projects/<project>/global/snapshots/<name>'));
+  assert.match(text, /snapshot form is not confirmed/);
+  assert.doesNotMatch(text, /disks\/<name>/);
+  assert.doesNotMatch(text, /addresses\/<name>/);
   assert.doesNotMatch(text, /<regions\/<region>/);
   assert.match(text, /Never use the `selfLink` URL/);
+  assert.match(text, /disk, address and project number forms follow the data contract, and no billing export confirmed them/);
 });
 
 test('hunt filters costs with an or over the three asset fields', () => {
@@ -82,22 +87,50 @@ test('hunt filters costs with an or over the three asset fields', () => {
   assert.match(text, /`costs\.usage_charges_only`/);
 });
 
-test('hunt keys an instance by its numeric id and keeps the name for the other kinds', () => {
+test('hunt reads the project number and each numeric id from gcloud', () => {
   const text = skill('cxm-hunt');
-  assert.match(text, /instances\/<id>/);
+  assert.match(text, /gcloud projects describe <project> --format="value\(projectNumber\)"/);
+  for (const cmd of [
+    'instances describe <name> --zone <zone>',
+    'disks describe <name> --zone <zone>',
+    'disks describe <name> --region <region>',
+    'addresses describe <name> --region <region>',
+    'addresses describe <name> --global',
+  ]) {
+    assert.ok(text.includes(`gcloud compute ${cmd} --project <project> --format="value(id)"`), cmd);
+  }
   assert.doesNotMatch(text, /instances\/<name>/);
-  assert.match(text, /gcloud compute instances describe <name> --zone <zone> --project <project> --format="value\(id\)"/);
-  assert.match(text, /A disk, an address and a snapshot use the name/);
+  assert.doesNotMatch(text, /A disk, an address and a snapshot use the name/);
+});
+
+test('hunt uses --project <project>, never --project <id>', () => {
+  const text = skill('cxm-hunt');
+  assert.doesNotMatch(text, /--project <id>/);
+  assert.match(text, /--project <project>/);
 });
 
 test('hunt falls back to assets.arn with endsWith and location filters', () => {
   const text = skill('cxm-hunt');
-  assert.match(text, /`arn` endsWith `\/<kind>\/<name>`/);
-  assert.match(text, /`arn` contains `\/projects\/<project>\/zones\/<zone>\/`/);
-  assert.match(text, /`arn` contains `\/projects\/<project>\/regions\/<region>\/`/);
-  assert.match(text, /`arn` contains `\/projects\/<project>\/global\/`/);
+  assert.match(text, /When the `or` filter returns no row, use the fallback on `assets\.arn`/);
+  assert.match(text, /`arn` endsWith `\/<kind>\/<id>`/);
+  assert.match(text, /`kind` is `instances`, `disk` or `addresses`/);
+  assert.match(text, /zonal instance or zonal disk: `arn` contains `\/projects\/<project number>\/zones\/<zone>\/`/);
+  assert.match(text, /regional disk or regional address: `arn` contains `\/projects\/<project number>\/regions\/<region>\/`/);
+  assert.match(text, /global address: `arn` contains `\/projects\/<project number>\/global\/`/);
+  assert.match(text, /snapshot: `arn` contains `\/projects\/<project>\/global\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/projects\/<project>\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/<name>`/);
+});
+
+test('hunt calls a finding unmeasured when both lookups return nothing, never 0', () => {
+  const text = skill('cxm-hunt');
+  assert.match(text, /When both queries return no row, the finding is `unmeasured`\. Never price it at 0/);
+});
+
+test('hunt and cost-drivers use costs.sum_current_unblended_cost', () => {
+  assert.doesNotMatch(skill('cxm-cost-drivers'), /costs\.sum_unblended_cost/);
+  assert.equal(skill('cxm-cost-drivers').match(/costs\.sum_current_unblended_cost/g).length, 2);
+  assert.match(skill('cxm-hunt'), /measure `costs\.sum_current_unblended_cost`/);
 });
 
 test('hunt prices the Credit rows and warns about a committed use discount', () => {
@@ -112,7 +145,10 @@ test('hunt prices a stopped VM from its disks and addresses, and the saving as t
   assert.match(text, /stopped VM[^.]*disks and static addresses/);
   assert.match(text, /gcloud compute instances describe/);
   assert.match(text, /billed cost over the last 30 days is the monthly saving/);
-  assert.match(text, /disk `source` is a `selfLink` URL/);
-  assert.match(text, /put `\/\/compute\.googleapis\.com\/` before it/);
-  assert.match(text, /gcloud compute addresses list --filter="address=<ip>"/);
+  assert.match(text, /disk `source` is a `selfLink` URL\. Take the disk name and its zone or region from it/);
+  assert.match(text, /source` holds `regions\/`, the disk is a regional disk/);
+  assert.match(text, /Get the disk id as the step above says/);
+  assert.doesNotMatch(text, /Keep `projects\/<project>\/zones/);
+  assert.match(text, /gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value\(name,region,id\)"/);
+  assert.match(text, /empty `region` means a global address/);
 });
