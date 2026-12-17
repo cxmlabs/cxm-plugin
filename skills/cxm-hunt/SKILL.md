@@ -21,7 +21,8 @@ to find waste the automated detectors missed, then offer to track it.
    - CloudWatch metrics for utilization (CPU/mem/IOPS/network) to prove idle/oversized.
    - For Google Cloud Platform, use the `gcloud` CLI instead of `aws`:
      - Run each command once for each project, with `--project <project>`.
-       Take the projects from the top `costs.account_id` values where `costs.cloud_provider_id` equals `gcp`.
+       Take the projects from the top `costs.account_id` values where `costs.cloud_provider_id` equals `gcp`, ranked with the segment `costs.usage_charges_only`.
+       Credits cut the cost of each project to about 0, so rank by the cost before credits.
        Skip a billing account id, of the form `XXXXXX-XXXXXX-XXXXXX`.
        Or take them from `gcloud projects list --format="value(projectId)"`.
      - stopped or idle VMs: `gcloud compute instances list`
@@ -59,10 +60,14 @@ to find waste the automated detectors missed, then offer to track it.
    Filter `assets` with `cloud_provider_id` equal to `gcp` and `arn` endsWith `/<kind>/<id>`.
    `kind` is `instances`, `disk` or `addresses`. For a snapshot, use `/snapshots/<name>`.
    Add a location filter, so that a resource in another zone or region does not match:
-   - zonal instance or zonal disk: `arn` contains `/projects/<project number>/zones/<zone>/`
-   - regional disk or regional address: `arn` contains `/projects/<project number>/regions/<region>/`
-   - global address: `arn` contains `/projects/<project number>/global/`
+   - zonal instance or zonal disk: `arn` contains `/zones/<zone>/`
+   - regional disk or regional address: `arn` contains `/regions/<region>/`
+   - global address: `arn` contains `/global/`
    - snapshot: `arn` contains `/projects/<project>/global/`
+
+   For a Compute Engine resource, add one more `arn` contains filter with two values.
+   The values are `/projects/<project number>/` and `/projects/<project>/`.
+   The second value serves a project with no project number: its `arn` holds the project id.
 
    Take the exact value from `assets.arn`, then query `costs` again with it.
    When both queries return no row, the finding is `unmeasured`. Never price it at 0.

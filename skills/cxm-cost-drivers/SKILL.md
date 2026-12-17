@@ -65,14 +65,18 @@ For example, an invoice month can show -0.02 USD for 20,881.86 USD of usage.
 So `spend_by_service.sum_current_unblended_cost` hides the usage of a Google Cloud Platform organization.
 For the cost **before credits**, query `costs` with `costs.cloud_provider_id` equal to `gcp`
 and `costs.line_item_type` not equal to `Credit`.
-Show the credits on their own line. Run the same query with `line_item_type` equal to `Credit` and no dimensions.
-This gives one total.
+Show the credits on their own line. Run the same query with `line_item_type` equal to `Credit`.
+Use `costs.billing_currency` as the only dimension. This gives one total for each currency.
+Add `costs.billing_currency` as a dimension to the query of the cost before credits.
+Each row keeps its own currency. A dataset can hold billing accounts in different currencies.
+When the rows hold more than one `billing_currency`, show each currency on its own line.
+Never add amounts of different currencies. Convert no currency.
 For the **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
 
 ```bash
 cxm analytics query '{
   "measures": ["costs.sum_current_unblended_cost"],
-  "dimensions": ["costs.product_service_name"],
+  "dimensions": ["costs.billing_currency", "costs.product_service_name"],
   "timeDimensions": [{"dimension": "costs.billing_day", "dateRange": ["FROM", "TODAY"]}],
   "filters": [
     {"member": "costs.cloud_provider_id", "operator": "equals", "values": ["gcp"]},

@@ -21,7 +21,7 @@ test('cost-drivers splits the providers, puts gcp before credits and shows the c
   assert.match(text, /once for each provider except `gcp`/);
   assert.match(text, /When `gcp` is in the list, show the list of \*\*Google Cloud Platform: cost before credits\*\* as its ranked list/);
   assert.match(text, /credits total on its own line/);
-  assert.match(text, /`line_item_type` equal to `Credit` and no dimensions/);
+  assert.match(text, /`line_item_type` equal to `Credit`\.\nUse `costs\.billing_currency` as the only dimension/);
   assert.match(text, /`costs.line_item_type` not equal to `Credit`/);
   assert.match(text, /Credits cut the cost of a Google Cloud Platform service to about 0, so the top 10 rows can omit it/);
   assert.doesNotMatch(text, /\bnet\b/);
@@ -55,6 +55,8 @@ test('hunt names gcloud and usage_charges_only', () => {
 test('hunt takes the projects from gcp account ids and skips a billing account id', () => {
   const text = skill('cxm-hunt');
   assert.match(text, /top `costs\.account_id` values where `costs\.cloud_provider_id` equals `gcp`/);
+  assert.match(text, /equals `gcp`, ranked with the segment `costs\.usage_charges_only`/);
+  assert.match(text, /Credits cut the cost of each project to about 0/);
   assert.match(text, /Skip a billing account id/);
   assert.match(text, /gcloud projects list/);
   assert.ok(text.includes('--project'));
@@ -114,9 +116,11 @@ test('hunt falls back to assets.arn with endsWith and location filters', () => {
   assert.match(text, /When the `or` filter returns no row, use the fallback on `assets\.arn`/);
   assert.match(text, /`arn` endsWith `\/<kind>\/<id>`/);
   assert.match(text, /`kind` is `instances`, `disk` or `addresses`/);
-  assert.match(text, /zonal instance or zonal disk: `arn` contains `\/projects\/<project number>\/zones\/<zone>\/`/);
-  assert.match(text, /regional disk or regional address: `arn` contains `\/projects\/<project number>\/regions\/<region>\/`/);
-  assert.match(text, /global address: `arn` contains `\/projects\/<project number>\/global\/`/);
+  assert.match(text, /zonal instance or zonal disk: `arn` contains `\/zones\/<zone>\/`/);
+  assert.match(text, /regional disk or regional address: `arn` contains `\/regions\/<region>\/`/);
+  assert.match(text, /global address: `arn` contains `\/global\/`/);
+  assert.match(text, /The values are `\/projects\/<project number>\/` and `\/projects\/<project>\/`/);
+  assert.match(text, /with no project number: its `arn` holds the project id/);
   assert.match(text, /snapshot: `arn` contains `\/projects\/<project>\/global\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/projects\/<project>\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/<name>`/);
@@ -152,4 +156,12 @@ test('hunt prices a stopped VM from its disks and addresses, and the saving as t
   assert.match(text, /gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value\(name,region,id\)"/);
   assert.match(text, /`region` prints a URL: use its last segment/);
   assert.match(text, /empty `region` means a global address/);
+});
+
+test('cost-drivers queries billing_currency and adds no two currencies', () => {
+  const text = skill('cxm-cost-drivers');
+  assert.match(text, /"costs\.billing_currency", "costs\.product_service_name"/);
+  assert.match(text, /Use `costs\.billing_currency` as the only dimension/);
+  assert.match(text, /show each currency on its own line/);
+  assert.match(text, /Never add amounts of different currencies/);
 });
