@@ -64,7 +64,7 @@ test('hunt spells each resource name form with the full prefix', () => {
   const text = skill('cxm-hunt');
   const prefix = '//compute.googleapis.com/projects/<project>/';
   for (const form of [
-    'zones/<zone>/instances/<name>',
+    'zones/<zone>/instances/<id>',
     'zones/<zone>/disks/<name>',
     'regions/<region>/addresses/<name>',
     'global/addresses/<name>',
@@ -82,11 +82,29 @@ test('hunt filters costs with an or over the three asset fields', () => {
   assert.match(text, /`costs\.usage_charges_only`/);
 });
 
-test('hunt falls back to assets.arn with endsWith and project filters', () => {
+test('hunt keys an instance by its numeric id and keeps the name for the other kinds', () => {
+  const text = skill('cxm-hunt');
+  assert.match(text, /instances\/<id>/);
+  assert.doesNotMatch(text, /instances\/<name>/);
+  assert.match(text, /gcloud compute instances describe <name> --zone <zone> --project <project> --format="value\(id\)"/);
+  assert.match(text, /A disk, an address and a snapshot use the name/);
+});
+
+test('hunt falls back to assets.arn with endsWith and location filters', () => {
   const text = skill('cxm-hunt');
   assert.match(text, /`arn` endsWith `\/<kind>\/<name>`/);
-  assert.match(text, /`arn` contains `\/projects\/<project>\/`/);
+  assert.match(text, /`arn` contains `\/projects\/<project>\/zones\/<zone>\/`/);
+  assert.match(text, /`arn` contains `\/projects\/<project>\/regions\/<region>\/`/);
+  assert.match(text, /`arn` contains `\/projects\/<project>\/global\/`/);
+  assert.doesNotMatch(text, /`arn` contains `\/projects\/<project>\/`/);
   assert.doesNotMatch(text, /`arn` contains `\/<name>`/);
+});
+
+test('hunt prices the Credit rows and warns about a committed use discount', () => {
+  const text = skill('cxm-hunt');
+  assert.match(text, /`costs\.line_item_type` equal to `Credit` and no segment/);
+  assert.match(text, /saving after credits beside the saving before credits/);
+  assert.match(text, /committed use discount saves nothing on a stop/);
 });
 
 test('hunt prices a stopped VM from its disks and addresses, and the saving as the billed cost', () => {
@@ -94,4 +112,7 @@ test('hunt prices a stopped VM from its disks and addresses, and the saving as t
   assert.match(text, /stopped VM[^.]*disks and static addresses/);
   assert.match(text, /gcloud compute instances describe/);
   assert.match(text, /billed cost over the last 30 days is the monthly saving/);
+  assert.match(text, /disk `source` is a `selfLink` URL/);
+  assert.match(text, /put `\/\/compute\.googleapis\.com\/` before it/);
+  assert.match(text, /gcloud compute addresses list --filter="address=<ip>"/);
 });

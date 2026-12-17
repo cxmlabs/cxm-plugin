@@ -36,20 +36,32 @@ to find waste the automated detectors missed, then offer to track it.
    Query `costs` with `costs.cloud_provider_id` equal to `gcp` and the segment `costs.usage_charges_only`.
    Add one `or` filter over `costs.asset_arn`, `costs.container_asset_arn` and `costs.asset_id`.
    Each member equals the full resource name of the resource:
-   - instance: `//compute.googleapis.com/projects/<project>/zones/<zone>/instances/<name>`
+   - instance: `//compute.googleapis.com/projects/<project>/zones/<zone>/instances/<id>`
    - disk: `//compute.googleapis.com/projects/<project>/zones/<zone>/disks/<name>`
    - regional address: `//compute.googleapis.com/projects/<project>/regions/<region>/addresses/<name>`
    - global address: `//compute.googleapis.com/projects/<project>/global/addresses/<name>`
    - snapshot: `//compute.googleapis.com/projects/<project>/global/snapshots/<name>`
 
+   The bill keys an instance by its numeric id. Get the id with `gcloud compute instances describe <name> --zone <zone> --project <project> --format="value(id)"`.
+   A disk, an address and a snapshot use the name.
    Never use the `selfLink` URL.
    When the filter returns no row, take the exact value from `assets.arn` before you price the finding at 0.
-   Filter `assets.arn` with `cloud_provider_id` equal to `gcp`, `arn` endsWith `/<kind>/<name>`
-   (`kind` is `instances`, `disks`, `addresses` or `snapshots`), and `arn` contains `/projects/<project>/`.
+   Filter `assets.arn` with `cloud_provider_id` equal to `gcp` and `arn` endsWith `/<kind>/<name>`.
+   For an instance, use `/instances/<id>`. `kind` is `instances`, `disks`, `addresses` or `snapshots`.
+   Also filter `arn` on the location part of the name, so that a resource of the same name in another zone or region does not match:
+   - instance or disk: `arn` contains `/projects/<project>/zones/<zone>/`
+   - regional address: `arn` contains `/projects/<project>/regions/<region>/`
+   - global address or snapshot: `arn` contains `/projects/<project>/global/`
+
    The billed cost over the last 30 days is the monthly saving of a delete or a stop.
+   For a running VM, run the same query again with `costs.line_item_type` equal to `Credit` and no segment.
+   When the result is not 0, give the saving after credits beside the saving before credits.
+   A VM under a committed use discount saves nothing on a stop until the commitment ends.
    A stopped VM bills no vCPU or memory, so its own cost is about 0.
    For a stopped VM, the saving is the billed cost of its attached disks and static addresses.
    List them with `gcloud compute instances describe <name> --zone <zone> --project <id> --format="value(disks[].source,networkInterfaces[].accessConfigs[].natIP)"`.
+   Each disk `source` is a `selfLink` URL. Keep `projects/<project>/zones/<zone>/disks/<name>` and put `//compute.googleapis.com/` before it.
+   Each `natIP` is an IP address. Find its address with `gcloud compute addresses list --filter="address=<ip>" --project <id> --format="value(name,region)"`.
    Then sum the cost of each disk and address in the same way.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
