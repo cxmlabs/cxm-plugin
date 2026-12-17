@@ -48,23 +48,26 @@ day-of-month range, e.g. Sep 1–9 vs Aug 1–9) for the delta, AND give the **p
 service with its delta and % move. If the ask is "show me" a breakdown, a chart-shaped answer beats a
 bare table.
 
-The command returns `{ organization, rows }`, one row per provider and service with its unblended
-cost. Credits net a Google Cloud Platform service to about 0, so the top 10 rows can leave it out.
-After the query, list the providers: query `spend_by_service.cloud_provider_id` as the only dimension,
-with no limit. When the list holds more than one provider, run the query above once for each provider except `gcp`,
-with a `spend_by_service.cloud_provider_id` equals filter. Show one ranked list per provider. When `gcp`
-is in the list, show the list of **Google Cloud Platform: cost before credits** in its place, with the credits total on its own line.
+The command returns `{ organization, rows }`, one row per provider and service with its unblended cost.
+Credits cut the cost of a Google Cloud Platform service to about 0, so the top 10 rows can omit it.
+After the query, list the providers. Query `spend_by_service.cloud_provider_id` as the only dimension, with no limit.
+When the list holds more than one provider, run the query above once for each provider except `gcp`.
+Use a `spend_by_service.cloud_provider_id` equals filter. Show one ranked list for each provider.
+When `gcp` is in the list, show the list of **Google Cloud Platform: cost before credits** as its ranked list.
+Show the credits total on its own line.
 Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
 data to **CloudExMachina**.
 
 ## Google Cloud Platform: cost before credits
 
-Google Cloud Platform credits net its cost of a month to about 0. For example, an invoice month can
-net to -0.02 USD for 20,881.86 USD of usage. So `spend_by_service.sum_current_unblended_cost` hides
-the usage of a Google Cloud Platform organization. For its cost **before credits**, query `costs`
-with `costs.cloud_provider_id` equal to `gcp` and `costs.line_item_type` not equal to `Credit`.
-Show the credits on their own line: run the same query with `line_item_type` equal to `Credit` and no dimensions, which gives one total.
-For its **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
+Credits cut the cost of a Google Cloud Platform month to about 0.
+For example, an invoice month can show -0.02 USD for 20,881.86 USD of usage.
+So `spend_by_service.sum_current_unblended_cost` hides the usage of a Google Cloud Platform organization.
+For the cost **before credits**, query `costs` with `costs.cloud_provider_id` equal to `gcp`
+and `costs.line_item_type` not equal to `Credit`.
+Show the credits on their own line. Run the same query with `line_item_type` equal to `Credit` and no dimensions.
+This gives one total.
+For the **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
 
 ```bash
 cxm analytics query '{
@@ -80,9 +83,10 @@ cxm analytics query '{
 }'
 ```
 
-For Google Cloud Platform rows, `account_id` is the project id (or the billing account id for a line
-billed to no project). `usage_type` is the SKU description. `operation` is null, so never group
-them by `operation`: group them by `usage_type` alone.
+For Google Cloud Platform rows, `account_id` is the project id.
+It is the billing account id for a line billed to no project.
+`usage_type` is the SKU description. `operation` is null, so never group by `operation`.
+Group these rows by `usage_type` alone.
 
 ## When service-level isn't the grain the question needs
 
@@ -108,11 +112,12 @@ The line-item cube **`costs`** goes finer — `usage_type`, `operation`, `asset_
   driver, its $, and the delta vs baseline.
 - Only when the cube truly can't reach it: `aws ce get-cost-and-usage --group-by USAGE_TYPE` or a query
   on the Cost and Usage Report (CUR). Defer to a deeper step (VPC Flow Logs for per-ENI talkers) only when even the CUR can't.
-- **Google Cloud Platform fallback** — `gcloud billing` has no cost query, so use `bq query` on the
-  billing export. The table is `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`
-  (or `gcp_billing_export_v1_<billing account id>` when only the standard export exists). In the
-  billing account id, replace each `-` with `_`. `cost` is before credits. Sum `cost` and the `credits` array, group by `service.description` or
-  `sku.description`, and filter on `invoice.month = 'YYYYMM'`:
+- **Google Cloud Platform fallback** — `gcloud billing` has no cost query, so use `bq query` on the billing export.
+  The table is `<project>.<dataset>.gcp_billing_export_resource_v1_<billing account id>`.
+  When only the standard export exists, the table is `gcp_billing_export_v1_<billing account id>`.
+  In the billing account id, replace each `-` with `_`.
+  `cost` is before credits. Sum `cost` and the `credits` array.
+  Group by `service.description` or `sku.description`. Filter on `invoice.month = 'YYYYMM'`:
   ```bash
   bq query --use_legacy_sql=false 'SELECT service.description AS service_name, SUM(cost) AS cost_before_credits,
     SUM(IFNULL((SELECT SUM(amount) FROM UNNEST(credits)), 0)) AS credits

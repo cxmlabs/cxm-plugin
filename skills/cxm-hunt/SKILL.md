@@ -20,8 +20,10 @@ to find waste the automated detectors missed, then offer to track it.
      over-provisioned RDS, empty load balancers, gp2-vs-gp3, prev-gen families, oversized nodegroups).
    - CloudWatch metrics for utilization (CPU/mem/IOPS/network) to prove idle/oversized.
    - For Google Cloud Platform, use the `gcloud` CLI instead of `aws`:
-     - run each command once for each project, with `--project <id>`. Take the projects from the top
-       `costs.account_id` values of `gcp`, or from `gcloud projects list --format="value(projectId)"`.
+     - Run each command once for each project, with `--project <id>`.
+       Take the projects from the top `costs.account_id` values where `costs.cloud_provider_id` equals `gcp`.
+       Skip a billing account id, of the form `XXXXXX-XXXXXX-XXXXXX`.
+       Or take them from `gcloud projects list --format="value(projectId)"`.
      - stopped or idle VMs: `gcloud compute instances list`
      - unattached disks: `gcloud compute disks list --filter="-users:*"`
      - reserved addresses in no use: `gcloud compute addresses list --filter="status=RESERVED"`
@@ -29,16 +31,26 @@ to find waste the automated detectors missed, then offer to track it.
      - Cloud Monitoring for utilization (CPU/mem/disk/network), to prove idle/oversized.
    - Their repos to see if a resource is even referenced anymore.
 3. **Price the waste and the fix** with `cxm price` (current cost vs the cheaper target) so every
-   finding has a $/mo number. `cxm price` prices AWS only. Price a Google Cloud Platform finding from
-   its billed cost over the last 30 days: query `costs` with `costs.cloud_provider_id` equal to `gcp`,
-   the segment `costs.usage_charges_only`, and `costs.asset_id` equal to its full resource name:
-   `//compute.googleapis.com/projects/<project>/zones/<zone>/<instances|disks>/<name>`,
-   `//compute.googleapis.com/projects/<project>/<regions/<region>|global>/addresses/<name>`, or
-   `//compute.googleapis.com/projects/<project>/global/snapshots/<name>`. Never use the `selfLink` URL.
-   When the filter returns no row, take the exact value from `assets.arn` (`cloud_provider_id` equal
-   to `gcp`, `arn` endsWith `/<instances|disks|addresses|snapshots>/<name>`, `arn` contains
-   `/projects/<project>/`) before you price the finding at 0. The billed cost over the last
-   30 days is the monthly saving of a delete or a stop.
+   finding has a $/mo number. `cxm price` prices AWS only.
+   Price a Google Cloud Platform finding from its billed cost over the last 30 days.
+   Query `costs` with `costs.cloud_provider_id` equal to `gcp` and the segment `costs.usage_charges_only`.
+   Add one `or` filter over `costs.asset_arn`, `costs.container_asset_arn` and `costs.asset_id`.
+   Each member equals the full resource name of the resource:
+   - instance: `//compute.googleapis.com/projects/<project>/zones/<zone>/instances/<name>`
+   - disk: `//compute.googleapis.com/projects/<project>/zones/<zone>/disks/<name>`
+   - regional address: `//compute.googleapis.com/projects/<project>/regions/<region>/addresses/<name>`
+   - global address: `//compute.googleapis.com/projects/<project>/global/addresses/<name>`
+   - snapshot: `//compute.googleapis.com/projects/<project>/global/snapshots/<name>`
+
+   Never use the `selfLink` URL.
+   When the filter returns no row, take the exact value from `assets.arn` before you price the finding at 0.
+   Filter `assets.arn` with `cloud_provider_id` equal to `gcp`, `arn` endsWith `/<kind>/<name>`
+   (`kind` is `instances`, `disks`, `addresses` or `snapshots`), and `arn` contains `/projects/<project>/`.
+   The billed cost over the last 30 days is the monthly saving of a delete or a stop.
+   A stopped VM bills no vCPU or memory, so its own cost is about 0.
+   For a stopped VM, the saving is the billed cost of its attached disks and static addresses.
+   List them with `gcloud compute instances describe <name> --zone <zone> --project <id> --format="value(disks[].source,networkInterfaces[].accessConfigs[].natIP)"`.
+   Then sum the cost of each disk and address in the same way.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
 
