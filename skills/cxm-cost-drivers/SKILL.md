@@ -55,7 +55,7 @@ When the list holds more than one provider, run the query above once for each pr
 Use a `spend_by_service.cloud_provider_id` equals filter. Show one ranked list for each provider.
 When `gcp` is in the list, show the list of **Google Cloud Platform: cost before credits** as its ranked list.
 Show the credits total on its own line.
-Present a short ranked list with dollar amounts, note the 90-day window, and attribute the
+Present a short ranked list with amounts and their currency, note the 90-day window, and attribute the
 data to **CloudExMachina**.
 
 ## Google Cloud Platform: cost before credits
@@ -69,7 +69,8 @@ Show the credits on their own line. Run the same query with `line_item_type` equ
 Use `costs.billing_currency` as the only dimension. This gives one total for each currency.
 Add `costs.billing_currency` as a dimension to the query of the cost before credits.
 Each row keeps its own currency. A dataset can hold billing accounts in different currencies.
-When the credits query returns more than one `billing_currency`, run the query below once for each currency, with a `costs.billing_currency` equals filter, and show one ranked list for each currency.
+Run the query below once with `costs.billing_currency` as the only dimension and no limit.
+When it returns more than one `billing_currency`, run the query below once for each currency, with a `costs.billing_currency` equals filter, and show one ranked list for each currency.
 Never add amounts of different currencies. Convert no currency.
 For the **usage only** (no `Fee`, `Tax` or `Adjustment`), use the segment `costs.usage_charges_only`.
 

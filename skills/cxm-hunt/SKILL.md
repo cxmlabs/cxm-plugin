@@ -32,7 +32,7 @@ to find waste the automated detectors missed, then offer to track it.
      - Cloud Monitoring for utilization (CPU/mem/disk/network), to prove idle/oversized.
    - Their repos to see if a resource is even referenced anymore.
 3. **Price the waste and the fix** with `cxm price` (current cost vs the cheaper target),
-   so each finding has a $/mo number, or is `unmeasured`. `cxm price` prices AWS only.
+   so each finding has an amount per month with its currency, or is `unmeasured`. `cxm price` prices AWS only.
    Price a Google Cloud Platform finding from its billed cost over the last 30 days.
    Query `costs` with `costs.cloud_provider_id` equal to `gcp`, the segment `costs.usage_charges_only` and the measure `costs.sum_current_unblended_cost`.
    Add `costs.billing_currency` as a dimension. Give the saving in that currency.
@@ -82,13 +82,13 @@ to find waste the automated detectors missed, then offer to track it.
    A stopped VM bills no vCPU or memory, so its own cost is about 0.
    For a stopped VM, the saving is the billed cost of its attached disks and static addresses.
    The saving needs the VM deleted, each disk deleted (a disk with `autoDelete` false survives the VM), and each static address released with `gcloud compute addresses delete`. Name these three actions in the finding.
-   List them with `gcloud compute instances describe <name> --zone <zone> --project <project> --format="value(disks[].source,disks[].autoDelete,networkInterfaces[].accessConfigs[].natIP)"`.
+   List the disks and static addresses of the VM with `gcloud compute instances describe <name> --zone <zone> --project <project> --format="value(disks[].source,disks[].autoDelete,networkInterfaces[].accessConfigs[].natIP)"`.
    Each disk `source` is a `selfLink` URL. Take the disk name and its zone or region from it.
    When the `source` holds `regions/`, the disk is a regional disk.
    Get the disk id with the zonal disk or regional disk `describe` command of the list of numeric ids. Then write the full resource name of the disk, as the zonal disk or regional disk line of the list of resource names shows.
    Each `natIP` is an IP address. Find its address with `gcloud compute addresses list --filter="address=<ip>" --project <project> --format="value(name,region,id)"`.
    `region` prints a URL: use its last segment. An empty `region` means a global address. Write the full resource name of the address, as the regional address or global address line of the list of resource names shows.
-   Then sum the cost of each disk and address in the same way. Sum only amounts of one `costs.billing_currency`, and never add amounts of two currencies.
+   Then sum the cost of each disk and address in the same way. Sum only amounts of one `costs.billing_currency`.
 4. For each solid finding, propose it to the user, then offer to **save it into CXM** with the
    `cxm-report-opportunity` skill and/or open a ticket with `cxm-create-ticket`.
 

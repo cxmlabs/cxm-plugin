@@ -142,7 +142,7 @@ test('hunt calls a finding unmeasured when both lookups return nothing, never 0'
   assert.match(text, /When both queries return no row, the finding is `unmeasured`\. Surface an `unmeasured` finding/);
   assert.match(text, /Never price it at 0/);
   assert.match(text, /or `unmeasured` for a Google Cloud Platform finding/);
-  assert.match(text, /so each finding has a \$\/mo number, or is `unmeasured`/);
+  assert.match(text, /so each finding has an amount per month with its currency, or is `unmeasured`/);
 });
 
 test('hunt and cost-drivers use costs.sum_current_unblended_cost', () => {
@@ -181,6 +181,8 @@ test('cost-drivers queries billing_currency and adds no two currencies', () => {
   assert.match(text, /"costs\.billing_currency", "costs\.product_service_name"/);
   assert.match(text, /Use `costs\.billing_currency` as the only dimension/);
   assert.match(text, /once for each currency, with a `costs\.billing_currency` equals filter/);
+  assert.match(text, /once with `costs\.billing_currency` as the only dimension and no limit/);
+  assert.doesNotMatch(text, /When the credits query returns more than one/);
   assert.match(text, /show one ranked list for each currency/);
   assert.match(text, /Never add amounts of different currencies/);
 });
