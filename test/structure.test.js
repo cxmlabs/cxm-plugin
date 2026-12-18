@@ -167,7 +167,7 @@ test('the repository states one rule for the API and the MCP', () => {
 test('plugin/package.json files lists every entry of the plugin directory', () => {
   const { files } = JSON.parse(read('plugin/package.json'));
   const npmAlwaysShips = new Set(['package.json', 'LICENSE']);
-  const entries = readdirSync(join(root, 'plugin')).filter((e) => !npmAlwaysShips.has(e));
+  const entries = [...new Set(tracked('plugin').map((p) => p.split('/')[1]))].filter((e) => !npmAlwaysShips.has(e));
   assert.deepEqual([...files].sort(), entries.sort(), 'plugin/package.json "files" must match the entries of plugin/');
 });
 

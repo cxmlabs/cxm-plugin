@@ -74,7 +74,8 @@ separate private `cxm-plugin-benchmark` repository.
 
 - `make test` (= `node --test`) runs the suite; `make validate` runs
   `scripts/validate-manifests.mjs` + `sync-version.mjs --check`, then the real
-  `claude plugin validate . --strict` when the `claude` CLI is present.
+  `claude plugin validate . --strict` and `claude plugin validate plugin --strict` when the
+  `claude` CLI is present.
 - `.github/workflows/ci.yml` runs the two cheap checks and then the suite on every pull request,
   on Node 22 and 24. A red 22 with a green 24 means the `engines` floor is wrong, not the code.
 - Release: run the **prepare-release** workflow (or `make patch|minor|major`). It pushes the
