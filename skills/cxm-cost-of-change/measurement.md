@@ -79,7 +79,7 @@ Rules:
 - Retention is a `day` factor on a `GB/day` volume. On a `GB/mo` volume, add the retention as a `day` factor and a `day/mo` factor of 30.4375 with `"divide": true`, grade A, kind `public`, `ref` "calendar: 365.25 / 12".
 - Write `GB*mo` and never `GB-Mo`, also when the route prints `GB-Mo`. Write `h` for `Hrs`.
 - Use the unit `1` for a share or a discount. The factor of a discount of 20 percent is 0.8.
-- For an hourly price, use `hourly_usd` × `h_per_mo`, and never `monthly_usd`. `cxm price` is a lookup of the rate catalog: use grade A and kind `dataset`.
+- For an hourly price, use `hourly_usd` × `h_per_mo`, and never `monthly_usd`. `cxm price --service` is a lookup of the rate catalog: use grade A and kind `dataset`.
 - A total of the 30-day window becomes a `/day` factor: total ÷ 30, with both terms in `ref`. Then use `day_per_mo`.
 - A grade D factor has a `low` below its `high`.
 - `"activity": true` makes the calculator take half of the low and twice the high. Use it on one factor of a line at most, and never on a `$` factor or a constant.
@@ -166,8 +166,8 @@ After 502, 503 or 504 on each try, it prints `CXM did not answer: HTTP <status> 
 
 Each datasource has one row. The rate is the marginal rate: what one more unit adds after the included
 allowance, the tiers, the commitments and the negotiated discount. A datasource with no row of its own
-takes the row "Any other". With no published rate, it is an `unmeasured (no rate rule: <datasource>)` entry.
-The rate map is the proof that no source exists.
+takes the row "Any other": its published rate is an average, not the marginal rate. With no published rate,
+it is an `unmeasured (no rate rule: <datasource>)` entry, and the rate map is the proof that no source exists.
 
 | Datasource | Quantity measure | Usage dimension | List rate | Effective rate | Service terms and marginal-rate rule |
 |---|---|---|---|---|---|
@@ -210,7 +210,7 @@ The rate map is the proof that no source exists.
 
 - Run `cxm price --datasource` to list the datasources, then `cxm price --datasource <datasource>` to list the dimensions and units of the one that bills the call. Then read the rate with `cxm price --datasource <datasource> --dimension <dimension> --unit <unit>`. Copy each value verbatim. When `limit_reached` is true, say that the list is cut.
 - State the quantity of the change in the published `unit`. With `no_rate_found`, with no listed value that bills the call, or with no source that converts the quantity, the line is `unmeasured (no rate rule: <datasource>)`.
-- The rate is the cost ÷ the quantity of one billing period, not the marginal rate. Add the `doubt` "a plan fee, an included allowance or a mix of items can move the marginal rate above or below the published rate".
+- The rate is the cost ÷ the quantity of one billing period. Add the `doubt` "a plan fee, an included allowance or a mix of items can move the marginal rate above or below the published rate".
 - Put `rate_source` and `billing_period` in `ref`.
 
 ## Source map
