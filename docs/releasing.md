@@ -17,19 +17,20 @@ CI does the rest.
 | File | Read by | Holds |
 | --- | --- | --- |
 | `.claude-plugin/marketplace.json` | Claude **and** Codex | the `cxm-marketplace` marketplace and its plugin list |
-| `.claude-plugin/plugin.json` | Claude | Claude's plugin metadata |
-| `.codex-plugin/plugin.json` | Codex | Codex's plugin metadata (`interface`, skills path) |
-| `hooks/hooks.json` | both | cost nudges + the PATH shim, resolved via `${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}` |
-| `commands/cxm.md` | Claude | the `/cxm` slash command, also what `cxm setup` copies |
-| `skills/` | both | the skills |
+| `plugin/.claude-plugin/plugin.json` | Claude | Claude's plugin metadata |
+| `plugin/.codex-plugin/plugin.json` | Codex | Codex's plugin metadata (`interface`, skills path) |
+| `plugin/hooks/hooks.json` | both | cost nudges + the PATH shim, resolved via `${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}` |
+| `plugin/commands/cxm.md` | Claude | the `/cxm` slash command, also what `cxm setup` copies |
+| `plugin/skills/` | both | the skills |
 
-The marketplace entry uses `"source": "./"`: the repository root *is* the plugin, so there is no
-second copy of the skills to keep in sync. Codex reads the same `.claude-plugin/marketplace.json`
-and takes its per-plugin metadata from `.codex-plugin/plugin.json`.
+The marketplace entry uses `"source": "./plugin"`: an install copies that directory only, so the
+tests, the CI, the docs and the release tooling stay in the repository. The same directory is the
+npm package root, so both channels ship the same files. Codex reads the same `.claude-plugin/marketplace.json`
+and takes its per-plugin metadata from `plugin/.codex-plugin/plugin.json`.
 
-`package.json` is the single source of truth for the version. `scripts/sync-version.mjs` copies
-it into the three manifests; `npm version` runs it automatically through its `version` lifecycle
-hook, so the manifests are always part of the release commit.
+`plugin/package.json` is the single source of truth for the version. `scripts/sync-version.mjs`
+copies it into the three manifests. The prepare-release workflow runs it right after `npm version`,
+so the manifests are always part of the release commit.
 
 ## Cutting a release
 
@@ -37,7 +38,7 @@ A release runs in CI, because `main` only moves through a reviewed, green PR:
 
 1. **Start it.** In the Actions tab, run **prepare-release** and pick `patch`, `minor` or `major`
    (or `make patch|minor|major`, which starts the same workflow through `gh`). It bumps
-   `package.json` and the manifests on `bump/vX.Y.Z`, and its run summary links the PR to open.
+   `plugin/package.json` and the manifests on `bump/vX.Y.Z`, and its run summary links the PR to open.
    The bump commit is made through the GitHub API, so GitHub signs it, as `main` requires.
 2. **Open, review and merge the PR.** It holds only the version bump. The organization does not
    let workflows open pull requests, so a person opens it, and that starts CI.
@@ -56,7 +57,7 @@ as a second opinion on the half it covers.
 
 `.github/workflows/release.yml` fires on any `v*` tag and:
 
-1. checks the tag matches `package.json`,
+1. checks the tag matches `plugin/package.json`,
 2. checks every manifest carries that same version (`scripts/sync-version.mjs --check`),
 3. checks the manifests are structurally sound (`scripts/validate-manifests.mjs`),
 4. runs the test suite,
@@ -64,8 +65,9 @@ as a second opinion on the half it covers.
 6. cuts a GitHub Release with generated notes,
 7. publishes the `cxm` CLI to npm with provenance — **only when `NPM_PUBLISH` is `true`** (else skipped).
 
-Users who track `main` get every merge; users who track `release` only ever get tagged versions.
-Point conservative installs at it:
+Claude Code updates an install only when the version string changes, so a merge to `main`
+without a version bump reaches no one. Users who track `release` get tagged versions only. Point
+conservative installs at it:
 
 ```bash
 claude plugin marketplace add https://github.com/cxmlabs/cxm-plugin.git   # then: claude plugin marketplace update

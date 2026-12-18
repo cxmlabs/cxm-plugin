@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const { scanRepo } = await import('../src/lib/repo-scan.js');
+const { scanRepo } = await import('../plugin/src/lib/repo-scan.js');
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'cxm-scan-'));

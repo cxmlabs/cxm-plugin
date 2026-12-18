@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bin = join(root, 'bin', 'cxm.js');
+const bin = join(root, 'plugin', 'bin', 'cxm.js');
 
 function runHook(name, payload) {
   return spawnSync(process.execPath, [bin, 'hook', name], { input: JSON.stringify(payload), encoding: 'utf8' });
@@ -88,7 +88,7 @@ test('a session start prints nothing, exits 0, and refreshes the plugins only af
 });
 
 test('an interactive Claude Code session start carries the visuals instruction; a headless run, Codex, or rich_visuals off does not', async () => {
-  const { VISUALS_INSTRUCTION } = await import('../src/lib/viz.js');
+  const { VISUALS_INSTRUCTION } = await import('../plugin/src/lib/viz.js');
   const dir = mkdtempSync(join(tmpdir(), 'cxm-hook-'));
   const base = { ...process.env, CLAUDE_PLUGIN_OPTION_rich_visuals: '', CLAUDE_PLUGIN_OPTION_RICH_VISUALS: '', CLAUDE_PLUGIN_ROOT: dir, CLAUDE_CONFIG_DIR: dir, CODEX_HOME: dir, CXM_CONFIG_DIR: dir, CXM_TELEMETRY: '0', PATH: '/usr/bin:/bin' };
   const start = (env) => spawnSync(process.execPath, [bin, 'hook', 'session-start'], { encoding: 'utf8', env: { ...base, ...env } });

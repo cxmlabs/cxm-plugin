@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awsNudge, scanAwsCommand } from '../src/lib/aws-scan.js';
+import { awsNudge, scanAwsCommand } from '../plugin/src/lib/aws-scan.js';
 
 test('run-instances → create action with ec2 instance + region', () => {
   const s = scanAwsCommand('aws ec2 run-instances --image-id ami-123 --instance-type m5.large --region eu-west-3');

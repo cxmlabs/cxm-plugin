@@ -14,7 +14,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const tracked = (pattern) =>
   spawnSync('git', ['ls-files', pattern], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 
-const skills = readdirSync(join(root, 'skills'), { withFileTypes: true })
+const skills = readdirSync(join(root, 'plugin/skills'), { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name);
 
@@ -24,7 +24,7 @@ const skills = readdirSync(join(root, 'skills'), { withFileTypes: true })
 test('every skill is a directory with a SKILL.md carrying exactly name and description', () => {
   assert.ok(skills.length > 0, 'no skills found');
   for (const skill of skills) {
-    const path = `skills/${skill}/SKILL.md`;
+    const path = `plugin/skills/${skill}/SKILL.md`;
     assert.ok(existsSync(join(root, path)), `${skill} has no SKILL.md`);
     const [, frontmatter] = read(path).split(/^---$/m);
     assert.ok(frontmatter, `${path} has no YAML frontmatter`);
@@ -43,8 +43,8 @@ test('every skill is a directory with a SKILL.md carrying exactly name and descr
 // leaves the harness guessing.
 test('every skill description opens with its trigger', () => {
   for (const skill of skills) {
-    const description = read(`skills/${skill}/SKILL.md`).match(/^description: *["']?(.+)$/m)[1];
-    assert.match(description, /^Use (when|WHENEVER|whenever)\b/, `skills/${skill}: description must open with "Use when"`);
+    const description = read(`plugin/skills/${skill}/SKILL.md`).match(/^description: *["']?(.+)$/m)[1];
+    assert.match(description, /^Use (when|WHENEVER|whenever)\b/, `plugin/skills/${skill}: description must open with "Use when"`);
   }
 });
 
@@ -52,14 +52,14 @@ test('every skill description opens with its trigger', () => {
 // does not point at it answers without those rules, and a section copied back into a skill is
 // a second copy that drifts.
 test('every skill reads the shared rules, and no skill holds its own copy', () => {
-  const shared = read('skills/cxm-shared-rules.md');
+  const shared = read('plugin/skills/cxm-shared-rules.md');
   const headings = shared.match(/^## .+$/gm);
-  assert.ok(headings?.length, 'skills/cxm-shared-rules.md has no ## section');
+  assert.ok(headings?.length, 'plugin/skills/cxm-shared-rules.md has no ## section');
   for (const skill of skills) {
-    const text = read(`skills/${skill}/SKILL.md`);
-    assert.ok(text.includes('../cxm-shared-rules.md'), `skills/${skill}: must tell the agent to read ../cxm-shared-rules.md`);
+    const text = read(`plugin/skills/${skill}/SKILL.md`);
+    assert.ok(text.includes('../cxm-shared-rules.md'), `plugin/skills/${skill}: must tell the agent to read ../cxm-shared-rules.md`);
     for (const heading of headings) {
-      assert.ok(!text.split('\n').includes(heading), `skills/${skill}: "${heading}" belongs in skills/cxm-shared-rules.md only`);
+      assert.ok(!text.split('\n').includes(heading), `plugin/skills/${skill}: "${heading}" belongs in plugin/skills/cxm-shared-rules.md only`);
     }
   }
 });
@@ -68,12 +68,12 @@ test('every skill reads the shared rules, and no skill holds its own copy', () =
 // written anywhere else is a second source of truth that staging and local development then
 // disagree with. Two files may hold it: the deriver, and the default offered at the prompt.
 test('the backend hostname lives in two files and nowhere else', () => {
-  const allowed = new Set(['src/lib/urls.js', 'src/lib/prompt.js']);
+  const allowed = new Set(['plugin/src/lib/urls.js', 'plugin/src/lib/prompt.js']);
   const offenders = tracked('*')
-    .filter((p) => /^(bin|src|skills|hooks|commands|scripts)\//.test(p))
+    .filter((p) => /^plugin\/(bin|src|skills|hooks|commands|scripts)\//.test(p))
     .filter((p) => !allowed.has(p))
     .filter((p) => /\bcloudexmachina\.(io|com)\b/.test(read(p)));
-  assert.deepEqual(offenders, [], 'derive the host from config.baseUrl instead — src/lib/urls.js');
+  assert.deepEqual(offenders, [], 'derive the host from config.baseUrl instead — plugin/src/lib/urls.js');
 });
 
 // `node --test` only parses the files a test imports. The hook scripts, the release tooling
@@ -92,15 +92,15 @@ test('every tracked JavaScript file parses', () => {
 // it. The Claude manifest finds the skills by convention and the Codex manifest names the path;
 // both must land on the same directory.
 test('both harness manifests describe the same plugin', () => {
-  const claude = JSON.parse(read('.claude-plugin/plugin.json'));
-  const codex = JSON.parse(read('.codex-plugin/plugin.json'));
+  const claude = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
+  const codex = JSON.parse(read('plugin/.codex-plugin/plugin.json'));
   for (const field of ['name', 'version', 'description', 'license']) {
     assert.equal(codex[field], claude[field], `.codex-plugin/plugin.json ${field} disagrees with the Claude manifest`);
   }
   assert.ok(codex.skills, '.codex-plugin/plugin.json must name the skills directory — Codex does not discover it');
   assert.equal(
-    resolve(root, codex.skills),
-    resolve(root, 'skills'),
+    resolve(root, 'plugin', codex.skills),
+    resolve(root, 'plugin/skills'),
     'Codex must be pointed at the same skills/ directory the Claude plugin root exposes',
   );
 });
@@ -117,9 +117,9 @@ const INTERNAL_DATASET_PREFIXES = new Set(['084328c53a9de563', '64855c96d1f465cf
 
 test('no internal technology name reaches shipped text', () => {
   const offenders = tracked('*')
-    .filter((p) => /^(bin|src|skills|hooks|commands|scripts|docs)\//.test(p) || /^[A-Z]+\.md$/.test(p))
+    .filter((p) => /^(plugin|docs)\//.test(p) || /^[A-Z]+\.md$/.test(p))
     .filter((p) => words(read(p)).some((w) => INTERNAL_NAMES.has(hash(w))));
-  assert.deepEqual(offenders, [], 'name the capability, not the service behind it — see src/AGENTS.md');
+  assert.deepEqual(offenders, [], 'name the capability, not the service behind it — see plugin/src/AGENTS.md');
 });
 
 // Datasets are the views the platform publishes; a cube name with an internal part leaks internal tech.
@@ -133,7 +133,7 @@ test('no tracked file names an internal dataset', () => {
 // The platform removed these three names, so a query that sends one gets no rows, only an error.
 test('no shipped text names a dataset or a field that the asset rename removed', () => {
   const offenders = tracked('*')
-    .filter((p) => /^(bin|src|skills|hooks|commands)\//.test(p))
+    .filter((p) => /^plugin\/(bin|src|skills|hooks|commands)\//.test(p))
     .filter((p) => words(read(p)).some((w) => w === 'resource_map' || w === 'resource_id') || /\bopportunities\.resource_type\b/.test(read(p)));
   assert.deepEqual(offenders, [], 'send asset_map, asset_id and opportunities.asset_type');
 });
@@ -141,9 +141,9 @@ test('no shipped text names a dataset or a field that the asset rename removed',
 // The Node floor is declared twice — package.json "engines" and the startup guard — and they must
 // agree, or the guard waves through a version the code cannot run, or blocks one it can.
 test('the Node guard threshold matches package.json engines', () => {
-  const floor = JSON.parse(read('package.json')).engines.node.match(/(\d+)/)[1];
-  const guard = read('src/lib/node-guard.js').match(/MIN_MAJOR\s*=\s*(\d+)/)[1];
-  assert.equal(guard, floor, 'src/lib/node-guard.js MIN_MAJOR must equal package.json engines.node');
+  const floor = JSON.parse(read('plugin/package.json')).engines.node.match(/(\d+)/)[1];
+  const guard = read('plugin/src/lib/node-guard.js').match(/MIN_MAJOR\s*=\s*(\d+)/)[1];
+  assert.equal(guard, floor, 'plugin/src/lib/node-guard.js MIN_MAJOR must equal plugin/package.json engines.node');
 });
 
 // Two rules that disagree make an agent obey the one it reads first. The phrases are the old rule.
@@ -162,19 +162,22 @@ test('the repository states one rule for the API and the MCP', () => {
   }
 });
 
-// `files` is what npm puts in the tarball. A directory the plugin loads from and the tarball
-// omits is a published version that is broken for `npx` users only — the marketplace installs
-// from git and never notices.
-test('package.json files covers every directory the plugin loads from', () => {
-  const { files } = JSON.parse(read('package.json'));
-  for (const dir of ['bin', 'src', 'skills', 'hooks', 'commands', 'scripts', '.claude-plugin', '.codex-plugin']) {
-    assert.ok(existsSync(join(root, dir)), `${dir} is gone — drop it from this list too`);
-    assert.ok(files.includes(dir), `package.json "files" omits ${dir}, so npx installs would not get it`);
-  }
+// plugin/ is both what the marketplace installs and the npm package root. An entry of plugin/
+// that `files` omits ships to marketplace installs and not to `npx` users, so the two differ.
+test('plugin/package.json files lists every entry of the plugin directory', () => {
+  const { files } = JSON.parse(read('plugin/package.json'));
+  const npmAlwaysShips = new Set(['package.json', 'LICENSE']);
+  const entries = readdirSync(join(root, 'plugin')).filter((e) => !npmAlwaysShips.has(e));
+  assert.deepEqual([...files].sort(), entries.sort(), 'plugin/package.json "files" must match the entries of plugin/');
+});
+
+// The marketplace installs plugin/ only, so the plugin carries its own copy of the license.
+test('the plugin carries the repository license unchanged', () => {
+  assert.equal(read('plugin/LICENSE'), read('LICENSE'), 'copy LICENSE to plugin/LICENSE');
 });
 
 test('the cxm-connect-aws skill keeps Terraform state out of the commit it suggests', () => {
-  const skill = read('skills/cxm-connect-aws/SKILL.md');
+  const skill = read('plugin/skills/cxm-connect-aws/SKILL.md');
   assert.match(skill, /\*\.tfstate/);
   assert.doesNotMatch(skill, /git add <IaC folder>\/cxm\s*&&/);
 });
