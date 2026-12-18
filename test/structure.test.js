@@ -11,6 +11,29 @@ import { test } from 'node:test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
+
+test('github-actions-reference', () => {
+  const reference = 'github-actions.md';
+  const path = `plugin/skills/cxm-${reference}`;
+  assert.ok(existsSync(join(root, path)), 'the shared GitHub Actions reference must exist');
+  for (const caller of ['cxm-waste/SKILL.md', 'cxm-cost-of-change/measurement.md']) {
+    assert.ok(read(`plugin/skills/${caller}`).includes(`](../cxm-${reference})`), `${caller} must link to the reference`);
+  }
+  const contents = read(path);
+  for (const detector of [
+    'github_actions_short_job_rounding',
+    'github_actions_x64_runner',
+    'github_actions_matrix_job_merge',
+  ]) {
+    assert.ok(contents.includes(`\`${detector}\``), `the reference must name ${detector}`);
+  }
+  assert.ok(
+    contents.includes('"member":"smells.status","operator":"equals","values":["pending"]'),
+    'the findings query must keep pending smells only',
+  );
+  assert.ok(contents.includes('same name'), 'the reference must say how to count runs of workflows with one name');
+});
+
 const tracked = (pattern) =>
   spawnSync('git', ['ls-files', pattern], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 
