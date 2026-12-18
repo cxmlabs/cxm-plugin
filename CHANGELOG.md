@@ -6,6 +6,7 @@ fixes, including security fixes.
 
 ## Unreleased
 
+- `cxm price --datasource`: lists the datasources with a published rate, then the dimensions and units of one datasource, and prints the published rate of one dimension. With no published rate it prints `result: no_rate_found`.
 - `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count` and no `--hours`. It ignores `--os`, `--engine`, `--deployment` and `--tenancy`, and says so on stderr. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
 - Cost hook after a Terraform edit: it finds the `machine_type` of a Google Cloud Platform resource, takes its region from `zone`, and gives the `cxm price --service gce` command. The example command is now `cxm price --service <service> --instance-type <type> --region <region>`, with the region the scan found.
 - `/cxm-agent-plugin:connect` and the `cxm-connect` skill: one entry point to connect a cloud or a tool, the first time or later. It checks the session, reads the discovery result when it exists, skips what is already connected, and connects only after your "yes".

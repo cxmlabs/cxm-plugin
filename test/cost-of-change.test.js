@@ -128,7 +128,7 @@ test('the skill folder holds the method and the maps, and nothing of version 1',
   assert.deepEqual(readdirSync(skillDir).sort(), ['SKILL.md', 'measurement.md']);
   const lines = (text) => text.trim().split('\n').length;
   assert.ok(lines(skillOnly) <= 172, 'SKILL.md has more than 172 lines');
-  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 41984, 'the two files have more than 41,984 bytes');
+  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 43008, 'the two files have more than 43,008 bytes');
   assert.ok(lines(section(skillOnly, '## Price a resource')) <= 30, 'Price a resource has more than 30 lines');
   assert.ok(lines(section(measurement, '## Money rules')) <= 30, 'Money rules has more than 30 lines');
   for (const gone of ['../src/lib/cost-result.js', './cost-result.test.js', './fixtures/cost-result']) {
@@ -296,4 +296,12 @@ test('the sections that price a resource and the consumers of the price name the
   assert.match(tf, /"Price a resource" of cxm-cost-of-change/);
   assert.match(review, /"Price a resource" of the `cxm-cost-of-change` skill/);
   assert.doesNotMatch(measurement, /Prefer the rate the account pays/);
+});
+
+test('a datasource with no row of its own takes the published rate, which is not a marginal rate', () => {
+  const map = section(measurement, '## Rate map');
+  assert.match(map, /^\| Any other \|.*`cxm price --datasource <datasource>`.*`unit_rate_usd` of `cxm price` \[C\]/m);
+  for (const text of ['`cxm price --datasource <datasource> --dimension <dimension> --unit <unit>`', 'With `no_rate_found`', '`unmeasured (no rate rule: <datasource>)`',
+    'in the published `unit`', 'not the marginal rate', '`rate_source` and `billing_period` in `ref`']) assert.match(map, phrase(text), text);
+  assert.doesNotMatch(skill, /no published rate:|github_workflow_costs\.net_amount/);
 });
