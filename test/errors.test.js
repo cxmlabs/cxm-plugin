@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exceptionProperties, sanitizeMessage } from '../src/lib/errors.js';
+import { exceptionProperties, sanitizeMessage } from '../plugin/src/lib/errors.js';
 
 test('crash messages lose ARNs, accounts, URLs, paths, emails, ids and secrets, and stay short', () => {
   const raw =
@@ -16,10 +16,10 @@ test('only plugin stack frames are kept, relative to the plugin, outermost first
   const err = new TypeError('boom');
   err.stack = [
     'TypeError: boom',
-    `    at inner (${new URL('../src/lib/http.js', import.meta.url).pathname}:10:5)`,
+    `    at inner (${new URL('../plugin/src/lib/http.js', import.meta.url).pathname}:10:5)`,
     '    at node:internal/process/task_queues:95:5',
     '    at outer (/Users/jane/other-tool/index.js:3:1)',
-    `    at file://${new URL('../bin/cxm.js', import.meta.url).pathname}:140:7`,
+    `    at file://${new URL('../plugin/bin/cxm.js', import.meta.url).pathname}:140:7`,
   ].join('\n');
   const [ex] = exceptionProperties(err, { source: 'command', command: 'price' }).$exception_list;
   assert.equal(ex.type, 'TypeError');

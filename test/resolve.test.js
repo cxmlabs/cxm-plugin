@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { buildResolution, costFilters } = await import('../src/commands/resolve.js');
+const { buildResolution, costFilters } = await import('../plugin/src/commands/resolve.js');
 
 const A = 'asset_map';
 const C = 'costs';

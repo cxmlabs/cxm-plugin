@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const bin = fileURLToPath(new URL('../bin/cxm.js', import.meta.url));
+const bin = fileURLToPath(new URL('../plugin/bin/cxm.js', import.meta.url));
 const TOKEN = 'synthetic-access.token-value.signature';
 const NEW_TOKEN = 'synthetic-renewed.token-value.signature';
 const REFRESH = 'synthetic-refresh-value';

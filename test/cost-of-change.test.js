@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { computeCostResult } from '../src/lib/cost-lines.js';
-import { orgApi } from '../src/lib/http.js';
+import { computeCostResult } from '../plugin/src/lib/cost-lines.js';
+import { orgApi } from '../plugin/src/lib/http.js';
 
-const skillDir = new URL('../skills/cxm-cost-of-change/', import.meta.url);
+const skillDir = new URL('../plugin/skills/cxm-cost-of-change/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, skillDir), 'utf8');
 const skillOnly = read('SKILL.md');
 const measurement = read('measurement.md');
@@ -85,7 +85,7 @@ test('Price a resource gives a code-change line its list rate even when the Rate
 });
 
 test('the shared rules name a structured result, not a pull request body', () => {
-  const shared = readFileSync(new URL('../skills/cxm-shared-rules.md', import.meta.url), 'utf8');
+  const shared = readFileSync(new URL('../plugin/skills/cxm-shared-rules.md', import.meta.url), 'utf8');
   assert.ok(shared.includes('Exception for a structured result or a document that a caller publishes'));
   assert.ok(shared.includes('A cost-of-change result'));
   assert.ok(!shared.includes('pull request body'));
@@ -131,7 +131,7 @@ test('the skill folder holds the method and the maps, and nothing of version 1',
   assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 43008, 'the two files have more than 43,008 bytes');
   assert.ok(lines(section(skillOnly, '## Price a resource')) <= 30, 'Price a resource has more than 30 lines');
   assert.ok(lines(section(measurement, '## Money rules')) <= 30, 'Money rules has more than 30 lines');
-  for (const gone of ['../src/lib/cost-result.js', './cost-result.test.js', './fixtures/cost-result']) {
+  for (const gone of ['../plugin/src/lib/cost-result.js', './cost-result.test.js', './fixtures/cost-result']) {
     assert.ok(!existsSync(new URL(gone, import.meta.url)), `${gone} is still here`);
   }
   assert.doesNotMatch(skill, /output\.md|schema\.json|\((?:G|S)\d\)|Monthly change|Stop rule|Required counts/i, 'a pointer to deleted text');
@@ -292,7 +292,7 @@ test('the rate map and the money rules stay', () => {
 });
 
 test('the sections that price a resource and the consumers of the price name the section that gives it', () => {
-  const [tf, review] = ['../src/lib/tf-scan.js', '../skills/cxm-architecture-review/SKILL.md'].map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'));
+  const [tf, review] = ['../plugin/src/lib/tf-scan.js', '../plugin/skills/cxm-architecture-review/SKILL.md'].map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'));
   assert.match(tf, /"Price a resource" of cxm-cost-of-change/);
   assert.match(review, /"Price a resource" of the `cxm-cost-of-change` skill/);
   assert.doesNotMatch(measurement, /Prefer the rate the account pays/);

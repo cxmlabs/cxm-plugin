@@ -1,8 +1,8 @@
 // The Claude Code hooks module, loaded under plain Node so CI holds its switch and its prompt section.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHART_SHAPE, LINES_SHAPE } from '../src/lib/viz.js';
-import { register } from '../hooks/visuals.js';
+import { CHART_SHAPE, LINES_SHAPE } from '../plugin/src/lib/viz.js';
+import { register } from '../plugin/hooks/visuals.js';
 
 const handlers = (options) => {
   const seen = {};

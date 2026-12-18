@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nudgeText, scanTerraform } from '../src/lib/tf-scan.js';
+import { nudgeText, scanTerraform } from '../plugin/src/lib/tf-scan.js';
 
 const TF = `
 provider "aws" { region = "eu-west-3" }

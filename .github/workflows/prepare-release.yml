@@ -26,21 +26,20 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      # `npm version` runs the `version` script, which copies the version into every manifest.
+      # plugin/package.json holds the version; sync-version.mjs then copies it into every manifest.
       - name: Bump the version on a release branch
         id: bump
         env:
           LEVEL: ${{ inputs.level }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # npm version also prints the version script's output, so read the result back from package.json.
-          npm version "$LEVEL" --no-git-tag-version
-          version="v$(node -p "require('./package.json').version")"
+          version="$(npm version "$LEVEL" --no-git-tag-version --prefix plugin)"
+          node scripts/sync-version.mjs
           branch="bump/${version}"  # not release/: the `release` branch exists, and git refs cannot be both a branch and a folder
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add package.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json
+          git add plugin/package.json plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json plugin/.codex-plugin/plugin.json
           git commit -m "release: cxm-agent-plugin ${version}"
           # main requires signed commits, and only a commit made through the API is signed.
           .github/scripts/signed-push.sh "$branch" "$(git rev-parse HEAD~1)"

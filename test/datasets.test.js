@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { schemaView } from '../src/lib/datasets.js';
+import { schemaView } from '../plugin/src/lib/datasets.js';
 
 const cubes = [
   { name: 'costs', measures: [{ name: 'costs.sum_x', type: 'number', shortTitle: 'Sum X', description: 'Net cost' }], dimensions: [{ name: 'costs.service', type: 'string', title: 'Service' }], segments: [{ name: 'costs.prod', title: 'Prod' }] },
