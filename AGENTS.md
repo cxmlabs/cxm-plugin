@@ -115,6 +115,10 @@ separate private `cxm-plugin-benchmark` repository.
   repository and never ship. Codex reads `.agents/skills/`. Claude Code reads `.claude/skills/`,
   and `.claude/skills` is a tracked link to `../.agents/skills`, so one copy serves both harnesses.
   Do not run `cxm setup` in this repository: it installs the shipped skills into the same folder.
+- This repository is public, so a development skill is public too. It uses only what this
+  repository shows: code, tests, CI, release and manifests. A skill that names or reads a private
+  system (the platform source, the knowledge base, the benchmark, an internal URL, a customer
+  tenant) goes in the private `cxm-plugin-benchmark` repository.
 - Before you pull the commit that adds the link, move a local `.claude/skills/` folder out of the
   clone. Git replaces the ignored folder with the link and deletes its files without a warning.
 
