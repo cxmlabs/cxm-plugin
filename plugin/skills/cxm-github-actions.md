@@ -7,7 +7,7 @@ GitHub rounds each billable job up to a whole minute before it adds the minutes 
 Run this query to list GitHub Actions findings. Use the detector IDs in the evidence to identify each finding.
 
 ```bash
-cxm analytics query '{"dimensions":["smells.arn","smells.signal","smells.detector_evidence","smells.estimated_monthly_cost"],"filters":[{"member":"smells.cloud_provider_id","operator":"equals","values":["github"]},{"member":"smells.detector_evidence","operator":"contains","values":["github_actions_short_job_rounding","github_actions_x64_runner","github_actions_matrix_job_merge"]}]}'
+cxm analytics query '{"dimensions":["smells.arn","smells.signal","smells.detector_evidence","smells.estimated_monthly_cost"],"filters":[{"member":"smells.status","operator":"equals","values":["pending"]},{"member":"smells.cloud_provider_id","operator":"equals","values":["github"]},{"member":"smells.detector_evidence","operator":"contains","values":["github_actions_short_job_rounding","github_actions_x64_runner","github_actions_matrix_job_merge"]}],"order":{"smells.estimated_monthly_cost":"desc"}}'
 ```
 
 All three detectors use the workflow ARN `github://<org>/<repository>/workflows/<id>`. Read `savings_estimate` in the evidence for a single workflow. For a group, read `member_savings` by workflow ARN. Estimated monthly cost describes the cost of the flagged scope.
@@ -18,7 +18,7 @@ All three detectors use the workflow ARN `github://<org>/<repository>/workflows/
 | `github_actions_x64_runner` | Workflows with billed Linux x64 minutes that could cost less on Linux ARM. | The billed x64 minutes times the difference between the x64 and ARM rates. Check ARM compatibility and expected runtime. |
 | `github_actions_matrix_job_merge` | Compatible matrix jobs that could share setup and run as one job. | The estimated reduction in billed minutes from shared setup and one final round-up, priced after adjustments for overlapping rounding and x64 findings. |
 
-For a specific merge, use measured durations for the jobs on the same runner SKU. Round each duration up to a whole minute and add the results. Subtract the combined duration rounded up once. Include any setup that still runs in the combined job. The host can cross a minute boundary. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes the merge removes at the applicable SKU rate.
+For a specific merge, use measured durations for the jobs on the same runner SKU. Round each duration up to a whole minute and add the results. Subtract the combined duration rounded up once. Include any setup that still runs in the combined job. The combined duration can also cross a minute boundary. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes the merge removes at the applicable SKU rate.
 
 ## Compare cost per run
 
@@ -29,5 +29,7 @@ cxm analytics query '{"measures":["github_workflow_costs.billable_minutes","gith
 ```
 
 Use `github_workflow_costs.billable_minutes` for rounded job usage and `github_workflow_costs.quantity` for billed minutes allocated from the invoice. Report unattributed usage separately because it has no workflow run count.
+
+`workflow_name` is the `name:` of the workflow file. When two workflow files in one repository have the same name, count the runs of both files.
 
 For each workflow, use its run count for the same dates. Compare gross dollars per run before and after the change. The included allowance can change net invoice dollars even when the jobs use the same billed minutes.

@@ -27,6 +27,11 @@ test('github-actions-reference', () => {
   ]) {
     assert.ok(contents.includes(`\`${detector}\``), `the reference must name ${detector}`);
   }
+  assert.ok(
+    contents.includes('"member":"smells.status","operator":"equals","values":["pending"]'),
+    'the findings query must keep pending smells only',
+  );
+  assert.ok(contents.includes('same name'), 'the reference must say how to count runs of workflows with one name');
 });
 
 const tracked = (pattern) =>
