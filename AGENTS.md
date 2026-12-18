@@ -101,6 +101,10 @@ separate private `cxm-plugin-benchmark` repository.
   and `.agents/skills/bmad-*/`. BMAD installs the same skills once per harness
   (`--tools claude-code,codex`), and `_bmad/` is the state both copies read. Anything meant to
   ship goes in `skills/`, which both harnesses load from.
+- Development skills live in `.agents/skills/<name>/SKILL.md`. They help to work on this
+  repository and never ship. Codex reads `.agents/skills/`. Claude Code reads `.claude/skills/`,
+  and `.claude/skills` is a tracked link to `../.agents/skills`, so one copy serves both harnesses.
+  Do not run `cxm setup` in this repository: it installs the shipped skills into the same folder.
 
 <!-- /bmad:context -->
 

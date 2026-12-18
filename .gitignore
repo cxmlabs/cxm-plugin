@@ -1,7 +1,9 @@
 node_modules/
 *.log
 .DS_Store
-.claude/
+# .claude/skills is tracked: it is a link to .agents/skills, the development skills of both harnesses.
+.claude/*
+!.claude/skills
 .codex/
 # benchmark/results/ is committed on purpose — it is the shared run corpus a teammate continues from.
 benchmark/.clean-claude-cfg/
