@@ -7,7 +7,7 @@ import { test } from 'node:test';
 const dir = mkdtempSync(join(tmpdir(), 'cxm-price-'));
 process.env.CXM_CONFIG_DIR = dir;
 writeFileSync(join(dir, 'credentials.json'), JSON.stringify({ accessToken: 't', organizationId: 'org-1', baseUrl: 'https://example.test' }));
-const { price } = await import('../src/commands/price.js');
+const { price } = await import('../plugin/src/commands/price.js');
 
 const V = 'pricing_gcp_machine_types';
 const gce = ['--service', 'GCE', '--instance-type', 'e2-standard-4', '--region', 'us-central1'];

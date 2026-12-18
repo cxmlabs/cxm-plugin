@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const bin = fileURLToPath(new URL('../bin/cxm.js', import.meta.url));
+const bin = fileURLToPath(new URL('../plugin/bin/cxm.js', import.meta.url));
 const base = () => mkdtempSync(join(tmpdir(), 'cxm-cost-result-'));
 const run = (stdin, file) => {
   const { CXM_COST_RESULT_FILE: _, ...env } = process.env;

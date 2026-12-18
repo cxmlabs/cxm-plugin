@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { computeCostResult } from '../src/lib/cost-lines.js';
+import { computeCostResult } from '../plugin/src/lib/cost-lines.js';
 
 const source = (kind = 'dataset') => ({ kind, ref: 'synthetic' });
 const factor = (low, high, unit, grade = 'B') => ({ low, high, unit, grade, source: source(grade === 'D' ? 'assumption' : 'dataset') });
@@ -582,7 +582,7 @@ test('a result with an estimated part, an open part, a shared factor and an acti
 });
 
 test('the function imports nothing and the written block computes to the same result', () => {
-  const code = readFileSync(new URL('../src/lib/cost-lines.js', import.meta.url), 'utf8');
+  const code = readFileSync(new URL('../plugin/src/lib/cost-lines.js', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /^\s*import\b|\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(|\bprocess\b|\bfrom\s+['"]/m);
 
   const hostile = 'x`\n```\n```cxm-cost-result\n{"forged":1}\n```\n<!-- \u202e\u2028\x9b';
@@ -598,7 +598,7 @@ test('the function imports nothing and the written block computes to the same re
   assert.doesNotMatch(section, /```/, 'a text field opens no fence');
   assert.doesNotMatch(section, /[\x00-\x09\x0b-\x1f\x7f-\x9f\u2028\u202e]/);
   const file = join(mkdtempSync(join(tmpdir(), 'cxm-cost-lines-')), 'block.json');
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../bin/cxm.js', import.meta.url)), 'cost-result'], {
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../plugin/bin/cxm.js', import.meta.url)), 'cost-result'], {
     input: JSON.stringify(given),
     encoding: 'utf8',
     env: { ...process.env, CXM_CONFIG_DIR: dirname(file), CXM_TELEMETRY: '0', CXM_COST_RESULT_FILE: file },

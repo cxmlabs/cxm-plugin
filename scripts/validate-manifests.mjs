@@ -9,6 +9,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The marketplace lives at the repository root; the plugin it installs is this directory only.
+const PLUGIN_DIR = 'plugin';
 const PLUGIN = 'cxm-agent-plugin';
 const MARKETPLACE = 'cxm-marketplace';
 const errors = [];
@@ -23,17 +25,17 @@ const read = (file) => {
 };
 
 const claudeMarket = read('.claude-plugin/marketplace.json');
-const claudePlugin = read('.claude-plugin/plugin.json');
-const codexPlugin = read('.codex-plugin/plugin.json');
-read('hooks/hooks.json');
+const claudePlugin = read(`${PLUGIN_DIR}/.claude-plugin/plugin.json`);
+const codexPlugin = read(`${PLUGIN_DIR}/.codex-plugin/plugin.json`);
+read(`${PLUGIN_DIR}/hooks/hooks.json`);
 
 if (claudeMarket && claudeMarket.name !== MARKETPLACE) {
   errors.push(`.claude-plugin/marketplace.json: name is "${claudeMarket.name}", expected "${MARKETPLACE}" (users install with @${MARKETPLACE})`);
 }
 const entry = claudeMarket?.plugins?.find((p) => p.name === PLUGIN);
 if (claudeMarket && !entry) errors.push(`.claude-plugin/marketplace.json: no "${PLUGIN}" entry`);
-if (entry && entry.source !== './') errors.push(`.claude-plugin/marketplace.json: source must be "./" (the repo root is the plugin)`);
-for (const [file, manifest] of [['.claude-plugin/plugin.json', claudePlugin], ['.codex-plugin/plugin.json', codexPlugin]]) {
+if (entry && entry.source !== `./${PLUGIN_DIR}`) errors.push(`.claude-plugin/marketplace.json: source must be "./${PLUGIN_DIR}" (only that directory ships)`);
+for (const [file, manifest] of [[`${PLUGIN_DIR}/.claude-plugin/plugin.json`, claudePlugin], [`${PLUGIN_DIR}/.codex-plugin/plugin.json`, codexPlugin]]) {
   if (!manifest) continue;
   if (manifest.name !== PLUGIN) errors.push(`${file}: name is "${manifest.name}", expected "${PLUGIN}"`);
   for (const field of ['version', 'description', 'license']) {
@@ -42,11 +44,11 @@ for (const [file, manifest] of [['.claude-plugin/plugin.json', claudePlugin], ['
   // UNLICENSED grants no rights. A customer who installs the plugin then has no right to run it.
   if (manifest.license === 'UNLICENSED') errors.push(`${file}: license is UNLICENSED, which grants no rights`);
 }
-if (codexPlugin?.skills && !existsSync(join(root, codexPlugin.skills))) {
-  errors.push(`.codex-plugin/plugin.json: skills path ${codexPlugin.skills} does not exist`);
+if (codexPlugin?.skills && !existsSync(join(root, PLUGIN_DIR, codexPlugin.skills))) {
+  errors.push(`${PLUGIN_DIR}/.codex-plugin/plugin.json: skills path ${codexPlugin.skills} does not exist`);
 }
 for (const path of ['skills', 'commands/cxm.md', 'hooks/hooks.json', 'bin/cxm.js', 'scripts/install-cxm-shim.sh', 'LICENSE']) {
-  if (!existsSync(join(root, path))) errors.push(`missing ${path}, which the plugin ships`);
+  if (!existsSync(join(root, PLUGIN_DIR, path))) errors.push(`missing ${PLUGIN_DIR}/${path}, which the plugin ships`);
 }
 
 if (errors.length) {

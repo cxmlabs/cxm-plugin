@@ -1,11 +1,11 @@
 <!-- bmad:context -->
 <!-- Verified 2026-10-02 against 5623e6e. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
-## skills/
+## plugin/skills/
 
 The skills both harnesses ship. One directory per skill, no generated copy: Claude reads them
 through the plugin root and Codex through `"skills": "./skills/"` in
-`.codex-plugin/plugin.json`, so there is one source and nothing to sync.
+`plugin/.codex-plugin/plugin.json`, so there is one source and nothing to sync.
 
 ## Conventions that differ from defaults
 
@@ -17,7 +17,7 @@ through the plugin root and Codex through `"skills": "./skills/"` in
   alone.
 - A skill reaches live data by shelling out to `cxm`, never by writing a hostname. The hosts all
   derive from the one base URL stored at setup; the structural test refuses a hostname anywhere
-  but `src/lib/urls.js` and `src/lib/prompt.js`.
+  but `plugin/src/lib/urls.js` and `plugin/src/lib/prompt.js`.
 - Adding a skill needs no index edit. `cxm init` lists this directory, and the two plugin
   manifests point at it.
 

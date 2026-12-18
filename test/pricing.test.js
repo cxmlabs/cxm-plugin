@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { priceSpec, rateDatasourcesResult, rateDimensionsResult, unitRate, unitRateResult, unitRateSpec } from '../src/commands/price.js';
-import { classifyError } from '../src/lib/telemetry.js';
-import { buildPricingQuery, summarizePricing } from '../src/lib/pricing.js';
-import { RATE_LIST_LIMIT, buildRateDatasourcesQuery, buildRateDimensionsQuery, buildUnitRateQuery } from '../src/lib/unit-rates.js';
+import { priceSpec, rateDatasourcesResult, rateDimensionsResult, unitRate, unitRateResult, unitRateSpec } from '../plugin/src/commands/price.js';
+import { classifyError } from '../plugin/src/lib/telemetry.js';
+import { buildPricingQuery, summarizePricing } from '../plugin/src/lib/pricing.js';
+import { RATE_LIST_LIMIT, buildRateDatasourcesQuery, buildRateDimensionsQuery, buildUnitRateQuery } from '../plugin/src/lib/unit-rates.js';
 
 const C = 'pricing_rates';
 const row = (model, term, rate, unit = 'Hrs') => ({

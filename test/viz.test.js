@@ -4,9 +4,9 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { arrowsLand, familyOf, parseFlowchart } from '../src/lib/diagram.js';
-import { toCsv, toSvg } from '../src/lib/export.js';
-import { CHART_SHAPE, draw, needsRows, plain, splitReply } from '../src/lib/viz.js';
+import { arrowsLand, familyOf, parseFlowchart } from '../plugin/src/lib/diagram.js';
+import { toCsv, toSvg } from '../plugin/src/lib/export.js';
+import { CHART_SHAPE, draw, needsRows, plain, splitReply } from '../plugin/src/lib/viz.js';
 
 const fixture = (name) => readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
 const runs = (lines) => lines.flat();
@@ -416,7 +416,7 @@ test('the reply splits into text and the blocks it draws', () => {
   assert.equal(needsRows('mermaid', 'flowchart LR'), false);
 });
 
-const cli = (args, input) => spawnSync(process.execPath, ['bin/cxm.js', 'viz', ...args], { encoding: 'utf8', input, env: { ...process.env, CXM_TELEMETRY: '0' } });
+const cli = (args, input) => spawnSync(process.execPath, ['plugin/bin/cxm.js', 'viz', ...args], { encoding: 'utf8', input, env: { ...process.env, CXM_TELEMETRY: '0' } });
 
 test('cxm viz reads a file, stdin or an inline body after its flags, and --color paints it', () => {
   const file = cli(['chart', '--width', '100', 'test/fixtures/spend.json']);
@@ -442,7 +442,7 @@ test('a chart refuses a repeated key and never echoes a row in its error', () =>
   assert.throws(() => draw('chart', chart({ data: [{ s: 'RDS', c: 100 }, { s: 'RDS', c: 50 }, { s: 'ECS', c: 10 }] , x: 's', y: 'c' })), (err) => /two rows for one "s" \(row 2\)/.test(err.message) && !/RDS/.test(err.message));
   assert.throws(() => draw('chart', 'prod-payments-db'), (err) => /not valid JSON/.test(err.message) && !/prod/.test(err.message));
   assert.throws(() => draw('chart', chart({ type: 'prod-payments-db', data: [{ k: 'a', v: 1 }] })), (err) => /Unknown chart type/.test(err.message) && !/prod/.test(err.message));
-  const cli = spawnSync(process.execPath, ['bin/cxm.js', 'viz', 'cube-chart', 'prod-payments-db'], { encoding: 'utf8', env: { ...process.env, CXM_TELEMETRY: '0' } });
+  const cli = spawnSync(process.execPath, ['plugin/bin/cxm.js', 'viz', 'cube-chart', 'prod-payments-db'], { encoding: 'utf8', env: { ...process.env, CXM_TELEMETRY: '0' } });
   assert.equal(cli.status, 1);
   assert.match(cli.stderr, /not valid JSON/);
   assert.doesNotMatch(cli.stderr, /prod/);
@@ -452,7 +452,7 @@ test('a chart refuses a repeated key and never echoes a row in its error', () =>
 
 test('cxm viz cube-chart runs its query only when the block has no rows', () => {
   const env = { ...process.env, CXM_TELEMETRY: '0', CXM_CONFIG_DIR: mkdtempSync(join(tmpdir(), 'cxm-viz-')) };
-  const run = (body) => spawnSync(process.execPath, ['bin/cxm.js', 'viz', 'cube-chart', '-'], { encoding: 'utf8', input: body, env });
+  const run = (body) => spawnSync(process.execPath, ['plugin/bin/cxm.js', 'viz', 'cube-chart', '-'], { encoding: 'utf8', input: body, env });
   const query = run('{"x":"a","y":"b","query":{"measures":["m"]}}');
   assert.equal(query.status, 1);
   assert.match(query.stderr, /Not logged in/);
@@ -492,7 +492,7 @@ test('a drawing exports as an SVG with its colors, fills and escaped text', () =
 test('cxm viz writes --csv and --svg files and names them, and refuses a flag with no path', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cxm-export-'));
   const env = { ...process.env, CXM_TELEMETRY: '0', CXM_CONFIG_DIR: dir };
-  const run = (...args) => spawnSync(process.execPath, ['bin/cxm.js', 'viz', ...args], { encoding: 'utf8', env });
+  const run = (...args) => spawnSync(process.execPath, ['plugin/bin/cxm.js', 'viz', ...args], { encoding: 'utf8', env });
   const ok = run('chart', 'test/fixtures/spend.json', '--csv', join(dir, 'a.csv'), '--svg', join(dir, 'a.svg'));
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /Wrote .*a\.csv\nWrote .*a\.svg/);

@@ -6,10 +6,10 @@ import { test } from 'node:test';
 
 // Isolate the credential store so minting an anonymous distinctId can't touch the real config.
 process.env.CXM_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'cxm-telemetry-'));
-const { emit, classifyError } = await import('../src/lib/telemetry.js');
-const { computeCostResult } = await import('../src/lib/cost-lines.js');
+const { emit, classifyError } = await import('../plugin/src/lib/telemetry.js');
+const { computeCostResult } = await import('../plugin/src/lib/cost-lines.js');
 // Absent before the change, so each test that uses it fails by itself.
-const { costResultEvent, SERVICES, DIMENSIONS, OTHER_SERVICES } = await import('../src/lib/cost-event.js').catch(() => ({}));
+const { costResultEvent, SERVICES, DIMENSIONS, OTHER_SERVICES } = await import('../plugin/src/lib/cost-event.js').catch(() => ({}));
 
 test('opt-out: CXM_TELEMETRY=0 sends nothing', async () => {
   process.env.CXM_TELEMETRY = '0';
@@ -127,7 +127,7 @@ test('the cost-result event holds no item, target, path, ref, amount or directiv
     ],
   });
   // The closed lists of the keys are the ones of the skill.
-  const keys = readFileSync(new URL('../skills/cxm-cost-of-change/measurement.md', import.meta.url), 'utf8').split('\n## ').find((part) => part.startsWith('Keys'));
+  const keys = readFileSync(new URL('../plugin/skills/cxm-cost-of-change/measurement.md', import.meta.url), 'utf8').split('\n## ').find((part) => part.startsWith('Keys'));
   assert.deepEqual([...keys.split('### Services')[0].matchAll(/^- `([^`]+)`: /gm)].map((m) => m[1]).sort(), [...DIMENSIONS].sort());
   const services = [...keys.split('### Services')[1].matchAll(/^- `([^`]+)`: (.+)$/gm)].map((m) => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map((t) => t[1])]);
   assert.deepEqual(Object.fromEntries(services), SERVICES);
