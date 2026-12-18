@@ -12,7 +12,7 @@
       "name": "cxm-agent-plugin",
       "description": "Ask your coding agent about your CloudExMachina cloud cost drivers, savings opportunities, and the cost of a change.",
       "version": "0.4.0",
-      "source": "./",
+      "source": "./plugin",
       "category": "Productivity"
     }
   ]

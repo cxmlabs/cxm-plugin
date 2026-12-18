@@ -7,9 +7,9 @@ import { test } from 'node:test';
 // The config module reads its directory when it loads, so it is set before the import.
 process.env.CXM_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'cxm-update-'));
 process.env.CXM_TELEMETRY = '0';
-const { claudeInstalledVersion, codexInstalledVersion, compareVersions, enableClaudeAutoUpdate, refreshPlugins, updatePlugins, updateNotice } = await import('../src/lib/update.js');
-const { loadConfig, saveConfig } = await import('../src/lib/config.js');
-const { install } = await import('../src/commands/install.js');
+const { claudeInstalledVersion, codexInstalledVersion, compareVersions, enableClaudeAutoUpdate, refreshPlugins, updatePlugins, updateNotice } = await import('../plugin/src/lib/update.js');
+const { loadConfig, saveConfig } = await import('../plugin/src/lib/config.js');
+const { install } = await import('../plugin/src/commands/install.js');
 
 const DAY = 24 * 60 * 60 * 1000;
 

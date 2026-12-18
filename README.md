@@ -156,10 +156,10 @@ A pre-existing file there that CXM did not install makes setup fail rather than 
 | Skills (marketplace) | shipped in the plugin | shipped in the plugin |
 | Skills (`cxm setup`) | `.claude/skills` | `.agents/skills` |
 | Explicit command | `/cxm login` | `$cxm-…`, or `/prompts:cxm login` after `setup` |
-| Cost hooks (marketplace) | `hooks/hooks.json` | `hooks/hooks.json` (trust required) |
+| Cost hooks (marketplace) | `plugin/hooks/hooks.json` | `plugin/hooks/hooks.json` (trust required) |
 | Cost hooks (`cxm setup`) | `.claude/settings.json` | `.codex/hooks.json` (trust required) |
 | `cxm` binary | Same CLI and authenticated CXM data | Same CLI and authenticated CXM data |
-| Charts and diagrams | drawn in color in the reply (`hooks/visuals.js`) | plain text from `cxm viz` |
+| Charts and diagrams | drawn in color in the reply (`plugin/hooks/visuals.js`) | plain text from `cxm viz` |
 
 ## The CLI is for the agent, not for you
 

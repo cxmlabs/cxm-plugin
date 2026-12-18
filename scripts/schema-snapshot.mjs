@@ -4,9 +4,9 @@
 import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requireSession } from '../src/lib/config.js';
-import { schemaView } from '../src/lib/datasets.js';
-import { cubeMeta } from '../src/lib/http.js';
+import { requireSession } from '../plugin/src/lib/config.js';
+import { schemaView } from '../plugin/src/lib/datasets.js';
+import { cubeMeta } from '../plugin/src/lib/http.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const SNAPSHOT = join(root, 'test', 'fixtures', 'cxm-schema.json');
@@ -17,7 +17,7 @@ export const NOT_DATASETS = new Set([
 ]);
 
 // Every markdown file a skill reads: each SKILL.md, its siblings, and the shared rules.
-export function skillFiles(dir = join(root, 'skills')) {
+export function skillFiles(dir = join(root, 'plugin', 'skills')) {
   return readdirSync(dir, { recursive: true })
     .filter((p) => p.endsWith('.md') && p !== 'AGENTS.md')
     .map((p) => join(dir, p))

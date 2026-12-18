@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { scanCloudFormation } from '../src/lib/cfn-scan.js';
+import { scanCloudFormation } from '../plugin/src/lib/cfn-scan.js';
 
 const YAML_CFN = `AWSTemplateFormatVersion: '2010-09-09'
 Resources:

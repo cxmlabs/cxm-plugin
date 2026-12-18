@@ -7,9 +7,9 @@ import { test } from 'node:test';
 
 // The config module reads its directory when it loads, so it is set before the import.
 process.env.CXM_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'cxm-http-'));
-const { cubeLoad, cubeMeta, currentUser, mcpRequest, orgApi } = await import('../src/lib/http.js');
-const { requireSession, saveConfig } = await import('../src/lib/config.js');
-const { classifyError } = await import('../src/lib/telemetry.js');
+const { cubeLoad, cubeMeta, currentUser, mcpRequest, orgApi } = await import('../plugin/src/lib/http.js');
+const { requireSession, saveConfig } = await import('../plugin/src/lib/config.js');
+const { classifyError } = await import('../plugin/src/lib/telemetry.js');
 
 const config = { baseUrl: 'https://example.test', organizationId: 'org', accessToken: 't' };
 const reads = {

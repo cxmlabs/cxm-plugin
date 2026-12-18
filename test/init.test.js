@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bin = join(root, 'bin', 'cxm.js');
+const bin = join(root, 'plugin', 'bin', 'cxm.js');
 
 function setup() {
   const base = mkdtempSync(join(tmpdir(), 'cxm-init-'));

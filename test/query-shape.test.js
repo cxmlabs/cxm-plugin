@@ -7,7 +7,7 @@ import { test } from 'node:test';
 // only, so a filter VALUE can never be mistaken for one. A regression here would put customer
 // resource ids into our analytics.
 test('queryShape harvests datasets but never filter values', async () => {
-  const { queryShape } = await import('../src/lib/query-shape.js');
+  const { queryShape } = await import('../plugin/src/lib/query-shape.js');
   const shape = queryShape({
     measures: ['costs.sum_current_unblended_cost'],
     dimensions: ['costs.usage_type'],
@@ -35,7 +35,7 @@ test('queryShape harvests datasets but never filter values', async () => {
 });
 
 test('an empty query produces an empty shape rather than throwing', async () => {
-  const { queryShape } = await import('../src/lib/query-shape.js');
+  const { queryShape } = await import('../plugin/src/lib/query-shape.js');
   assert.deepEqual(queryShape({}).datasets, []);
   assert.equal(queryShape({}).ordered, false);
   assert.equal(queryShape({}).limit, null);
@@ -43,14 +43,14 @@ test('an empty query produces an empty shape rather than throwing', async () => 
 
 // Pins the two claims the README makes that are easiest to break by accident.
 test('the error path ships a class, never a raw message', () => {
-  const src = readFileSync(new URL('../bin/cxm.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../plugin/bin/cxm.js', import.meta.url), 'utf8');
   const block = src.slice(src.indexOf("plugin.command_error"), src.indexOf('console.error(`Error: ${err.message}`)'));
   assert.ok(block.includes('error_class: classifyError(err)'), 'error_class must still be emitted');
   assert.ok(!/\n\s*error:/.test(block), 'a raw error message must not be emitted — orgApi() paths can carry an ARN');
 });
 
 test('telemetry points at the plugin project, not the shared app project', () => {
-  const src = readFileSync(new URL('../src/lib/telemetry.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../plugin/src/lib/telemetry.js', import.meta.url), 'utf8');
   assert.ok(src.includes("'phc_xtYRe5MvWTcWDF6qicjiievMkb22Cc7VCcFoQyd5pmCV'"), 'plugin project key missing');
   assert.ok(!src.includes('phc_UsaMLU7cNOAp8sI8rwlNJoIfq2RilDUkH2QiLsRt7qG'), 'shared CxM app key must be gone');
 });

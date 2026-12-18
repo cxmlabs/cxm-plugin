@@ -1,0 +1,44 @@
+{
+  "name": "@cloudexmachina/cxm",
+  "version": "0.4.0",
+  "description": "Query your CloudExMachina cloud cost drivers and savings opportunities from your coding agent (Claude Code, Codex).",
+  "type": "module",
+  "bin": {
+    "cxm": "bin/cxm.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "commands",
+    "hooks",
+    "scripts",
+    ".claude-plugin",
+    ".codex-plugin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cxmlabs/cxm-plugin.git"
+  },
+  "bugs": "https://github.com/cxmlabs/cxm-plugin/issues",
+  "homepage": "https://cloudexmachina.io",
+  "author": "Cloud ex Machina",
+  "keywords": [
+    "finops",
+    "cloud-cost",
+    "aws",
+    "terraform",
+    "cost-optimization",
+    "claude-code",
+    "codex",
+    "coding-agent",
+    "plugin"
+  ],
+  "license": "FSL-1.1-ALv2",
+  "publishConfig": {
+    "access": "public"
+  }
+}
