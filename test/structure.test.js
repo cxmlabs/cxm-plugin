@@ -138,7 +138,7 @@ test('no shipped text names a dataset or a field that the asset rename removed',
   assert.deepEqual(offenders, [], 'send asset_map, asset_id and opportunities.asset_type');
 });
 
-// The Node floor is declared twice — package.json "engines" and the startup guard — and they must
+// The Node floor is declared twice — plugin/package.json "engines" and the startup guard — and they must
 // agree, or the guard waves through a version the code cannot run, or blocks one it can.
 test('the Node guard threshold matches package.json engines', () => {
   const floor = JSON.parse(read('plugin/package.json')).engines.node.match(/(\d+)/)[1];

@@ -1,8 +1,11 @@
 {
   "name": "cxm-plugin-repository",
   "private": true,
-  "description": "Development root of the cxm plugin. The shipped plugin and npm package is plugin/.",
+  "description": "Development root of the cxm plugin. The shipped plugin and npm package is plugin/. The bin entry keeps npx github:cxmlabs/cxm-plugin working.",
   "type": "module",
+  "bin": {
+    "cxm": "plugin/bin/cxm.js"
+  },
   "scripts": {
     "test": "CXM_TELEMETRY=0 node --test",
     "validate:plugin": "node scripts/validate-manifests.mjs && node scripts/sync-version.mjs --check"

@@ -40,13 +40,13 @@ node -e 'for (const f of ["./package.json", "./plugin/package.json"]) { const p 
 git ls-files package-lock.json npm-shrinkwrap.json yarn.lock pnpm-lock.yaml plugin/package-lock.json plugin/npm-shrinkwrap.json plugin/yarn.lock plugin/pnpm-lock.yaml
 ```
 
-**Citation**: `AGENTS.md:17` `Keep the package dependency-free`;
+**Citation**: `AGENTS.md:23` `Keep the package dependency-free`;
 `plugin/src/AGENTS.md:10` `The zero-dependency rule is a policy`.
 
 **Unmet reads as**:
 
 > ❌ **SOC2-DEPS — unmet.** `package.json:14` adds `dependencies` with one package.
-> **Rule**: `AGENTS.md:17`.
+> **Rule**: `AGENTS.md:23`.
 > **Required change**: remove the key and vendor the lines that are needed into `plugin/src/lib/`.
 > **Acceptance**: the `node -e` command above exits 0.
 > **This blocks approval regardless of score.**
@@ -151,7 +151,7 @@ whatever the score: report it as `unmet`, with "a person from `@cxmlabs/sre` app
 widening" as the required change.
 
 **Citation**: `.github/CODEOWNERS:24` `A human owner approves every change below`;
-`AGENTS.md:46` `The release path has a human owner`;
+`AGENTS.md:53` `The release path has a human owner`;
 `.github/workflows/release.yml:17` `id-token: write`.
 
 **Unmet reads as**:
