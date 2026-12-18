@@ -79,7 +79,7 @@ Rules:
 - Retention is a `day` factor on a `GB/day` volume. On a `GB/mo` volume, add the retention as a `day` factor and a `day/mo` factor of 30.4375 with `"divide": true`, grade A, kind `public`, `ref` "calendar: 365.25 / 12".
 - Write `GB*mo` and never `GB-Mo`, also when the route prints `GB-Mo`. Write `h` for `Hrs`.
 - Use the unit `1` for a share or a discount. The factor of a discount of 20 percent is 0.8.
-- For an hourly price, use `hourly_usd` × `h_per_mo`, and never `monthly_usd`. `cxm price` is a lookup of the rate catalog: use grade A and kind `dataset`.
+- For an hourly price, use `hourly_usd` × `h_per_mo`, and never `monthly_usd`. `cxm price --service` is a lookup of the rate catalog: use grade A and kind `dataset`.
 - A total of the 30-day window becomes a `/day` factor: total ÷ 30, with both terms in `ref`. Then use `day_per_mo`.
 - A grade D factor has a `low` below its `high`.
 - `"activity": true` makes the calculator take half of the low and twice the high. Use it on one factor of a line at most, and never on a `$` factor or a constant.
@@ -165,13 +165,15 @@ After 502, 503 or 504 on each try, it prints `CXM did not answer: HTTP <status> 
 ## Rate map
 
 Each datasource has one row. The rate is the marginal rate: what one more unit adds after the included
-allowance, the tiers, the commitments and the negotiated discount. A datasource with no row is an
-`unmeasured (no rate rule: <datasource>)` entry. The rate map is the proof that no source exists.
+allowance, the tiers, the commitments and the negotiated discount. A datasource with no row of its own
+takes the row "Any other": its published rate is an average, not the marginal rate. With no published rate,
+it is an `unmeasured (no rate rule: <datasource>)` entry, and the rate map is the proof that no source exists.
 
 | Datasource | Quantity measure | Usage dimension | List rate | Effective rate | Service terms and marginal-rate rule |
 |---|---|---|---|---|---|
 | AWS | `costs.sum_usage_amount` | `costs.usage_type` | The list-price route, for the usage type of the region of the API endpoint [A]. | `costs` net cost ÷ usage per usage type, with the `usage_charges_only` segment [B]. The discount-rate route when the usage type has no usage [B]. | The AWS rules below. |
 | GitHub | `github_costs.sum_quantity` | `github_costs.sku` | `github_costs.sum_gross_amount` ÷ `sum_quantity` per `sku` [B]. | `github_costs.sum_net_amount` ÷ `sum_quantity` per `sku` [B]. | Never `costs.sum_list_cost`: it equals the net amount for GitHub. When `sum_discount_quantity` is below `sum_quantity` by more than 0.1 % in the billing period, the included allowance is used up, and the marginal unit bills at the list rate. Otherwise the floor is 0 and the ceiling is the list rate. The effective amount uses the marginal rate: the list rate when the allowance is used up, else 0 to the list rate. Cite net ÷ quantity as the average only. |
+| Any other | The quantity of the change, in the published `unit` | The `dimension` that `cxm price --datasource <datasource>` lists | None. | `unit_rate_usd` of `cxm price` [C]. | The published rates below. |
 
 **AWS rules**
 
@@ -203,6 +205,13 @@ allowance, the tiers, the commitments and the negotiated discount. A datasource 
   unit bills at the on-demand rate. When all its usage is `Reserved`, give 0 as the floor and the
   on-demand rate as the ceiling. Add the doubt that the use of a commitment is known over its life only
   (`commitments.lifetime_usage_rate`).
+
+**Published rates**
+
+- Run `cxm price --datasource` to list the datasources, then `cxm price --datasource <datasource>` to list the dimensions and units of the one that bills the call. Then read the rate with `cxm price --datasource <datasource> --dimension <dimension> --unit <unit>`. Copy each value verbatim. When `limit_reached` is true, say that the list is cut.
+- State the quantity of the change in the published `unit`. With `no_rate_found`, with no listed value that bills the call, or with no source that converts the quantity, the line is `unmeasured (no rate rule: <datasource>)`.
+- The rate is the cost ÷ the quantity of one billing period. Add the `doubt` "a plan fee, an included allowance or a mix of items can move the marginal rate above or below the published rate".
+- Put `rate_source` and `billing_period` in `ref`.
 
 ## Source map
 

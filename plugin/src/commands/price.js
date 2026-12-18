@@ -2,6 +2,7 @@ import { requireSession } from '../lib/config.js';
 import { cubeLoad } from '../lib/http.js';
 import { buildGcpMachineTypeQuery, isMissingGcpPricing, summarizeGcpMachineType } from '../lib/gcp-pricing.js';
 import { buildPricingQuery, summarizePricing } from '../lib/pricing.js';
+import { RATE_LIST_LIMIT, buildRateDatasourcesQuery, buildRateDimensionsQuery, buildUnitRateQuery, isMissingUnitRates, rateDatasourceNames, rateDimensionRows, unitRateRow } from '../lib/unit-rates.js';
 
 function getFlag(argv, name) {
   const i = argv.indexOf(name);
@@ -51,8 +52,55 @@ async function priceGcp(config, full) {
   show({ source: 'CloudExMachina', organization: config.organizationId, spec, ...summary });
 }
 
+export function unitRateSpec(argv) {
+  return {
+    datasource: getFlag(argv, '--datasource'),
+    dimension: getFlag(argv, '--dimension'),
+    unit: getFlag(argv, '--unit'),
+  };
+}
+
+export function unitRateResult(spec, rows, { organization, quantity }) {
+  const rate = unitRateRow(rows);
+  if (!rate) {
+    return { source: 'CloudExMachina', spec, result: 'no_rate_found', datasource: spec.datasource, hint: 'Check --datasource/--dimension/--unit.' };
+  }
+  return { source: 'CloudExMachina', organization, spec, ...rate, ...(quantity === undefined ? {} : { quantity: Number(quantity) }) };
+}
+
+export function rateDimensionsResult(spec, rows, { organization }) {
+  if (!rows.length) return { source: 'CloudExMachina', spec, result: 'no_rate_found', datasource: spec.datasource, hint: 'Check --datasource.' };
+  return { source: 'CloudExMachina', organization, spec, dimensions: rateDimensionRows(rows.slice(0, RATE_LIST_LIMIT)), limit_reached: rows.length > RATE_LIST_LIMIT };
+}
+
+export function rateDatasourcesResult(rows, { organization }) {
+  if (!rows.length) return { source: 'CloudExMachina', result: 'no_rate_found', hint: 'No datasource has a published rate.' };
+  return { source: 'CloudExMachina', organization, datasources: rateDatasourceNames(rows.slice(0, RATE_LIST_LIMIT)), limit_reached: rows.length > RATE_LIST_LIMIT };
+}
+
+// An organization with no third-party datasource does not have the view: that is no published rate, not a fault.
+async function rateRows(config, query) {
+  try {
+    return await cubeLoad(config, query, { maxWaitMs: 60000 });
+  } catch (error) {
+    if (!isMissingUnitRates(error)) throw error;
+    return [];
+  }
+}
+
+export async function unitRate(config, argv) {
+  const organization = config.organizationId;
+  const spec = unitRateSpec(argv);
+  if (!spec.datasource) return show(rateDatasourcesResult(await rateRows(config, buildRateDatasourcesQuery()), { organization }));
+  if (!spec.dimension) return show(rateDimensionsResult(spec, await rateRows(config, buildRateDimensionsQuery(spec)), { organization }));
+  const quantity = getFlag(argv, '--quantity');
+  if (quantity !== undefined && !Number.isFinite(Number(quantity))) throw new Error('price requires --quantity to be a number');
+  show(unitRateResult(spec, await rateRows(config, buildUnitRateQuery(spec)), { organization, quantity }));
+}
+
 export async function price(argv) {
   const config = await requireSession();
+  if (argv.includes('--datasource')) return unitRate(config, argv);
   const spec = priceSpec(argv);
   if (String(spec.service).toLowerCase() === 'gce') return priceGcp(config, spec);
 
