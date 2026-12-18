@@ -11,6 +11,6 @@ benchmark/presentation.html
 benchmark/deck-v2.html
 _bmad/
 _bmad-output/
-# BMAD installs the same skills once per harness. Neither copy is tracked; `_bmad/` is the
-# state both read, and re-running the installer rebuilds them.
+# BMAD writes its skills here once, through the .claude/skills link. They are not tracked;
+# `_bmad/` is their state, and re-running the installer rebuilds them.
 .agents/skills/bmad-*/
