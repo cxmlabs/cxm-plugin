@@ -1,6 +1,6 @@
 ---
 name: cxm-cloud-context
-description: Use WHENEVER the user asks about their own cloud in an understanding sense — what a resource/service/account/app is, what it is for, why it exists, how it's set up, who owns it, how things connect, naming, tags and tagging, cost allocation, untagged or unallocated spend, environments, standards/conventions/policies, data, or economics — including when asked to add, change, or record a documented standard, convention, or policy ("write this down", "remember our tagging standard", "don't ask me again"). Also when the user asks to draw, diagram or visualize their architecture, their network or what a resource connects to. Also before advising on any change, and before raw `aws` CLI calls about their own estate. Search the CloudExMachina cloud-map wiki as part of answering, so the answer reflects THEIR documented reality, not generic cloud knowledge.
+description: Use WHENEVER the user asks about their own cloud in an understanding sense — what a resource/service/account/app is, what it is for, why it exists, how it's set up, who owns it, how things connect, naming, tags and tagging, cost allocation, untagged or unallocated spend, environments, standards/conventions/policies, data, or economics — including when asked to add, change, or record a documented standard, convention, or policy ("write this down", "remember our tagging standard", "don't ask me again"). Also when the user asks to draw, diagram or visualize their architecture, their network or what a resource connects to. Also before advising on any change, and before raw `aws` or `gcloud` CLI calls about their own estate. Search the CloudExMachina cloud-map wiki as part of answering, so the answer reflects THEIR documented reality, not generic cloud knowledge.
 ---
 
 # Understand the user's cloud from CXM's cloud-map (CloudExMachina)
@@ -66,7 +66,7 @@ Always attribute CXM-sourced facts to **CloudExMachina**. On "Session expired", 
 
 ## The plugin is additive — it must never make the answer thinner than a plain agent's
 
-You have everything a plugin-less agent has — the repo, `aws`, your own reasoning — PLUS CloudExMachina.
+You have everything a plugin-less agent has — the repo, `aws`, `gcloud`, your own reasoning — PLUS CloudExMachina.
 So your answer should never be *worse* than one written without the plugin. When it is, the cause is
 always the same: the skill pulled your attention onto a plugin lookup (`cxm context`/`cube`) that came back
 empty, and you then settled for a shallower answer than you'd have written from the repo alone. Don't.
@@ -82,6 +82,11 @@ Then ADD what only the plugin can, on top: the live deployed reality (`assets` f
 `asset_id` → `asset_type`, count, accounts/regions, cost; `lambda_functions` /
 `_ecs_clusters` / `_cloudwatch` for type detail and whether it's actually active), real owners, real $$.
 Base answer at full depth, then plugin data on top — that ordering is what puts you *ahead*, never level.
+
+**Google Cloud Platform.** An asset of Google Cloud Platform has `cloud_provider_id` = `gcp` in `assets`.
+Its `assets.arn` is the full resource name, and `assets.asset_id` is only the last segment of it. Many
+resources share a last segment, so filter on `assets.arn`, never on `assets.asset_id`. Its `costs.asset_id` is the same full
+resource name. To get its cost, query `costs` with one `or` filter over `asset_arn`, `container_asset_arn` and `asset_id`, each equal to its `assets.arn`.
 
 ## Drawing how things connect (diagram data)
 
