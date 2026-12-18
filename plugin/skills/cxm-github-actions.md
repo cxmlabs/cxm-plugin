@@ -10,7 +10,7 @@ Run this query to list GitHub Actions findings. Use the detector IDs in the evid
 cxm analytics query '{"dimensions":["smells.arn","smells.signal","smells.detector_evidence","smells.estimated_monthly_cost"],"filters":[{"member":"smells.cloud_provider_id","operator":"equals","values":["github"]},{"member":"smells.detector_evidence","operator":"contains","values":["github_actions_short_job_rounding","github_actions_x64_runner","github_actions_matrix_job_merge"]}]}'
 ```
 
-All three detectors use the workflow ARN `github://<org>/<repository>/workflows/<id>`. When the evidence groups several findings, use the detector ID and member ARN for each estimate. The estimated monthly cost is the current spend of the flagged scope.
+All three detectors use the workflow ARN `github://<org>/<repository>/workflows/<id>`. Read `savings_estimate` in the evidence for a single workflow. For a group, read `member_savings` by workflow ARN. Estimated monthly cost describes the cost of the flagged scope.
 
 | Detector | What it flags | What the estimate counts |
 | --- | --- | --- |
@@ -22,10 +22,12 @@ For a specific merge, use measured durations for the jobs on the same runner SKU
 
 ## Compare cost per run
 
-Set the dates to the period you want to measure. This query gives billed minutes, gross dollars at list rate, and net dollars after discounts and the included allowance.
+Set the dates to the period you want to measure. This query gives rounded job minutes, allocated billed minutes, gross dollars at list rate, and net dollars after discounts and the included allowance.
 
 ```bash
-cxm analytics query '{"measures":["github_workflow_costs.billable_minutes","github_workflow_costs.gross_amount","github_workflow_costs.net_amount"],"dimensions":["github_workflow_costs.org","github_workflow_costs.repository_name","github_workflow_costs.workflow_name","github_workflow_costs.sku"],"timeDimensions":[{"dimension":"github_workflow_costs.usage_date","dateRange":["<start>","<end>"]}]}'
+cxm analytics query '{"measures":["github_workflow_costs.billable_minutes","github_workflow_costs.quantity","github_workflow_costs.gross_amount","github_workflow_costs.net_amount"],"dimensions":["github_workflow_costs.org","github_workflow_costs.repository_name","github_workflow_costs.workflow_name","github_workflow_costs.sku"],"timeDimensions":[{"dimension":"github_workflow_costs.usage_date","dateRange":["<start>","<end>"]}]}'
 ```
+
+Use `github_workflow_costs.billable_minutes` for rounded job usage and `github_workflow_costs.quantity` for billed minutes allocated from the invoice. Report unattributed usage separately because it has no workflow run count.
 
 For each workflow, use its run count for the same dates. Compare gross dollars per run before and after the change. The included allowance can change net invoice dollars even when the jobs use the same billed minutes.
