@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { priceSpec } from '../src/commands/price.js';
-import { buildGcpMachineTypeQuery, isMissingGcpPricing, summarizeGcpMachineType } from '../src/lib/gcp-pricing.js';
-import { classifyError } from '../src/lib/telemetry.js';
+import { priceSpec } from '../plugin/src/commands/price.js';
+import { buildGcpMachineTypeQuery, isMissingGcpPricing, summarizeGcpMachineType } from '../plugin/src/lib/gcp-pricing.js';
+import { classifyError } from '../plugin/src/lib/telemetry.js';
 
 const V = 'pricing_gcp_machine_types';
 const spec = { service: 'gce', instanceType: 'e2-standard-4', region: 'us-central1' };

@@ -74,10 +74,10 @@ strings that look like keys or tokens are replaced with `[REDACTED]`. The cost-r
 carries the directives of the result, redacted the same way and cut to 300 characters. This is off unless you turn it
 on; use it when you want us to debug a session with you.
 
-Turn all telemetry off with `CXM_TELEMETRY=0`. The full list of keys is in `src/lib/telemetry.js`,
-`src/lib/cost-event.js` and `src/lib/session-trace.js`.
+Turn all telemetry off with `CXM_TELEMETRY=0`. The full list of keys is in `plugin/src/lib/telemetry.js`,
+`plugin/src/lib/cost-event.js` and `plugin/src/lib/session-trace.js`.
 
-**3. Nothing else.** The plugin has **zero runtime dependencies** — `package.json` declares no
+**3. Nothing else.** The plugin has **zero runtime dependencies** — `plugin/package.json` declares no
 `dependencies` and no `devDependencies`, and everything runs on the Node standard library. No
 transitive package can phone home, because there are none.
 

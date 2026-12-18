@@ -6,9 +6,9 @@ import { afterEach, test } from 'node:test';
 
 // The config module reads its directory when it loads, so it is set before the import.
 process.env.CXM_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'cxm-connect-'));
-const { saveConfig } = await import('../src/lib/config.js');
-const { classifyError } = await import('../src/lib/telemetry.js');
-const { connectOpen, connectRegister, connectValues } = await import('../src/commands/connect.js');
+const { saveConfig } = await import('../plugin/src/lib/config.js');
+const { classifyError } = await import('../plugin/src/lib/telemetry.js');
+const { connectOpen, connectRegister, connectValues } = await import('../plugin/src/commands/connect.js');
 
 saveConfig({ baseUrl: 'https://app.example.test', organizationId: 'org1', accessToken: 't' });
 afterEach(() => { process.exitCode = undefined; });
@@ -135,7 +135,7 @@ test('open opens the integrations page of a known source and refuses an unknown 
 });
 
 test('the AWS config of one account names the account and no organization', async () => {
-  const { awsDatasourceConfig } = await import('../src/lib/aws-connect.js');
+  const { awsDatasourceConfig } = await import('../plugin/src/lib/aws-connect.js');
   const found = discovered[1].discovered_data;
   const lone = awsDatasourceConfig({ accountId: '111122223333', prefix: 'x', lone: true, found: { ...found, cur_report: { ...found.cur_report, file_format: 'CSV' } } });
   assert.equal(lone.aws_account_id, '111122223333');

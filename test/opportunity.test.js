@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildOpportunityPayload } from '../src/lib/opportunity.js';
+import { buildOpportunityPayload } from '../plugin/src/lib/opportunity.js';
 
 test('builds payload with required fields and the two costs the user gave', () => {
   const p = buildOpportunityPayload({
