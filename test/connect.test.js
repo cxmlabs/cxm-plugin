@@ -162,4 +162,8 @@ test('the connect skill proposes GitHub first and Free, opens it with the CLI, t
   assert.match(text, /asked after you pick it/);
   assert.match(text, /names one, show it after AWS/);
   assert.match(text, /no file or command can give/);
+  assert.match(text, /unless the user named it/);
+  assert.match(text, /a discovery source that `cxm connect open` does not accept/i);
+  assert.match(list[1], /<IaC tool> in <IaC folder>\/cxm/);
+  assert.match(text, /After the user installs the GitHub App/);
 });

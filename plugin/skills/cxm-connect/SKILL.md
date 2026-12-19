@@ -41,15 +41,16 @@ Show the list in this order, with these marks:
 ```
 What to connect?
   [x] 1. GitHub   Free, recommended   → opens the GitHub connection in the browser
-  [ ] 2. AWS      ◆ Premium           → Terraform in <IaC folder>/cxm, or "your infrastructure code (asked after you pick it)" when the folder is unknown
-  [ ] 3. <each other source of the discovery result, except GitHub>   ◆ Premium   → a page in the browser
+  [ ] 2. AWS      ◆ Premium           → <IaC tool> in <IaC folder>/cxm, or "your infrastructure code (asked after you pick it)" when the tool or the folder is unknown
+  [ ] 3. <each other source of the discovery result that `cxm connect open` accepts, except GitHub>   ◆ Premium   → a page in the browser
   More, each ◆ Premium: GitLab, Jira, Linear, Notion, ServiceNow, Slack, Microsoft Teams.
   Premium — included during the beta.
 Connect the ticked sources? (yes, the numbers to connect, or no)
 ```
 
 - GitHub is always line 1, ticked, Free and recommended, also when there is no discovery result. When GitHub is connected and healthy, show it on line 1 as "connected", not ticked.
-- The clouds and the other sources come after GitHub, never before. Each one is ◆ Premium and not ticked.
+- The clouds and the other sources come after GitHub, never before. Each one is ◆ Premium and not ticked, unless the user named it in the request or the command argument: tick it too.
+- A discovery source that `cxm connect open` does not accept (it accepts only `gitlab`, `jira`, `linear`, `notion`, `servicenow`, `slack` and `teams`, besides GitHub) shows as ◆ Premium, "ask the CloudExMachina team", like another cloud. If the user picks it, tell the user to request it from the CloudExMachina team.
 - Another cloud (Azure, Google Cloud) is not available here yet. When the discovery result names one, show it after AWS as ◆ Premium, "ask the CloudExMachina team". If the user picks one, tell the user to request it from the CloudExMachina team.
 - Leave out of the More line each source already in the list.
 - When no line is ticked, ask "Which numbers to connect? (the numbers, or no)" instead of offering yes.
@@ -65,7 +66,7 @@ Answers:
 Connect only the sources that the user kept in step 4, GitHub first.
 
 - **GitHub:** run `cxm connect open github`. It opens the GitHub connection of the organization in the browser and prints the URL. Give the URL to the user.
-  After the install, the page shows the live check of the connection.
+  After the user installs the GitHub App, the page shows the live check of the connection.
 - **AWS:** ask only for the fields that step 2 did not give and that no file or command can give, one short question each:
   scope (one AWS account, or an AWS Organization from its management account), IaC tool and folder (Terraform, CloudFormation or none),
   and cost export (an existing hourly cost export with resource IDs, or create one).
