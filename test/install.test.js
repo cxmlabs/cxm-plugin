@@ -50,7 +50,7 @@ test('after sign-in in a terminal, Enter opens the agent on the connect command;
   await install(['--no-auto-update'], { ...opts, terminal: false });
   await assert.rejects(install(['--no-auto-update'], { ...opts, signInWith: async () => { throw new Error('denied'); } }), /Sign-in failed \(denied\)\. Run: cxm login/);
   assert.equal(launched.length, 1, 'nothing starts with --yes, without a terminal, or after a failed sign-in');
-  assert.equal(lines.filter((l) => l === '\nNext: connect your cloud. Run: claude /cxm-agent-plugin:connect').length, 3);
+  assert.equal(lines.filter((l) => l === '\nNext: connect a source. Run: claude /cxm-agent-plugin:connect').length, 3);
 
   // Ctrl-C at the prompt launches nothing, prints the command, and still reports the failures.
   const codexFails = (cmd) => (cmd[0] === 'codex' ? 1 : 0);
