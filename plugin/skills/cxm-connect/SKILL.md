@@ -31,8 +31,7 @@ Ask no question in this step.
 
 Run `cxm api GET /datasources/`. It lists the cloud connections of the organization, with their provider and status.
 Run `cxm api GET /integrations/active_providers`. It lists the Git hosts and tools that are already connected.
-Remove from the pick list each source that is already connected and healthy, except GitHub: it stays first, ticked, in step 4. Say in one line what you skipped.
-A connection that exists but fails its check stays on the list, with "repair" after its name.
+Keep what these two commands return for step 4. Ask no question in this step.
 
 ## 4. Ask which sources to connect
 
@@ -46,7 +45,7 @@ Open with one welcome line: the organization name, and, when nothing is connecte
 3. **Another cost source**: "Premium. Azure, Google Cloud, Kubernetes, Datadog or PostHog. The CloudExMachina team sets it up with you."
 4. **Tools for fixes and reports**: "GitLab, Jira, Linear, Notion, ServiceNow, Slack or Microsoft Teams. No cost data; they receive the fixes and the reports."
 
-Remove from the option text each source that step 3 found connected and healthy. Leave out an option with no source left. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
+Except for GitHub and AWS, remove from the option text each source that step 3 found connected and healthy, and leave out an option with no source left. When AWS is connected and healthy, keep it as "AWS ✓ connected", so the user can add another account. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
 
 **Without a question tool**, show the same four options as a short numbered list, one line each with its description, and ask "Which do you want to connect? Say the names or the numbers."
 
@@ -55,7 +54,7 @@ Rules:
 - When the user named a source in the request or the command argument, say so in the welcome line, and put that option first after GitHub.
 - Never show a price, never ask for a payment, and never mention the beta.
 - Ask only this question in this step. Ask the AWS scope, code and cost export in step 5, after the user picks AWS.
-- Name only an account ID, an organization ID or a bucket that the user gave or that `.cxm/connect-plan.json` holds. Never print an ID that another command found, unless the user confirms it is theirs. Never guess the CloudExMachina accounts.
+- Name only an account ID, an organization ID or a bucket that the user gave or that `.cxm/connect-plan.json` holds. Never print an ID that another command found. Never guess the CloudExMachina accounts.
 
 Answers:
 - **GitHub** or **AWS**: connect it in step 5. The pick is the "yes" to open the GitHub page, or to write the AWS module and run `terraform plan`, which reads the AWS account. Say so before you start.

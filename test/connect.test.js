@@ -156,10 +156,12 @@ test('the connect skill asks one question with GitHub first, then the clouds, th
   assert.match(step4, /Free tier\. CI and workflow costs/);
   assert.match(step4, /Without a question tool/);
   assert.doesNotMatch(text, /included during the beta/);
-  assert.match(step4, /Never print an ID that another command found, unless the user confirms it is theirs/);
+  assert.match(step4, /Never print an ID that another command found\./);
+  assert.doesNotMatch(step4, /unless the user confirms/);
+  assert.match(step4, /AWS ✓ connected/);
   assert.doesNotMatch(step4, /\(beta\)|Leave it out when step 3 found GitHub/);
   assert.match(step4, /GitHub ✓ connected/);
-  assert.match(step4, /connected and healthy\. Leave out an option with no source left/);
+  assert.match(step4, /Except for GitHub and AWS, remove from the option text/);
   assert.match(step4, /"repair"/);
   assert.match(step4, /second question as plain text/);
   assert.match(step4, /The pick is the "yes"/);
