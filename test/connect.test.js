@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
@@ -143,4 +143,30 @@ test('the AWS config of one account names the account and no organization', asyn
   assert.equal(lone.cur_file_format, 'textORcsv');
   assert.equal(lone.cur_crawler_role_arn, 'arn:aws:iam::111122223333:role/x-cur-reader');
   assert.equal('aws_organization_id' in lone, false);
+});
+
+test('the connect skill proposes GitHub first as available in the free tier, opens it with the CLI, then offers the clouds as Premium', () => {
+  const text = readFileSync(new URL('../plugin/skills/cxm-connect/SKILL.md', import.meta.url), 'utf8');
+  assert.match(text, /When the file is missing, continue: the list in step 4 starts with GitHub/);
+  assert.match(text, /GitHub is always line 1, ticked, available in the free tier and recommended, also when there is no discovery result/);
+  const list = text.match(/What to connect\?\n([\s\S]*?)```/)[1].split('\n');
+  assert.match(list[0], /\[x\] 1\. GitHub +Free tier, recommended/);
+  assert.match(list[1], /\[ \] 2\. AWS +◆ Premium/);
+  assert.match(text, /Premium — included during the beta\./);
+  assert.match(text, /\*\*GitHub:\*\* run `cxm connect open github`/);
+  assert.ok(text.indexOf('Scope is one AWS account') > text.indexOf('## 4.'), 'the AWS questions come after the pick list');
+  const step3 = text.match(/## 3\.[\s\S]*?## 4\./)[0];
+  assert.doesNotMatch(step3, /the plan/);
+  assert.match(text, /except GitHub/);
+  assert.match(text, /When no line is ticked/);
+  assert.match(text, /asked after you pick it/);
+  assert.match(list[2], /each source the user named/);
+  assert.match(text, /When the user or the discovery result names one, show it after AWS/);
+  assert.match(text, /no file or command can give/);
+  assert.match(text, /unless the user named it/);
+  assert.match(text, /or a source that `cxm connect open` does not accept, is not available here yet/);
+  assert.match(list[1], /"Terraform in <IaC folder>\/cxm" for terraform/);
+  assert.match(list[1], /CloudFormation: not available yet/);
+  assert.doesNotMatch(text, /<IaC tool> in <IaC folder>\/cxm/);
+  assert.match(text, /After the user installs the GitHub App/);
 });
