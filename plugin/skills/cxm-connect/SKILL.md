@@ -34,30 +34,34 @@ Run `cxm api GET /integrations/active_providers`. It lists the Git hosts and too
 Remove from the pick list each source that is already connected and healthy, except GitHub: it stays on line 1 as "connected". Say in one line what you skipped.
 A connection that exists but fails its check stays on the list, marked "repair".
 
-## 4. Show the pick list and ask for "yes"
+## 4. Ask which sources to connect
 
-Show the list in this order, with these marks:
+Open with one welcome line: the organization name, and that one source opens the workspace. Then ask one question.
 
-```
-What to connect?
-  [x] 1. GitHub   Free tier, recommended → opens the GitHub connection in the browser
-  [ ] 2. AWS      ◆ Premium             → "Terraform in <IaC folder>/cxm" for terraform with a known folder; "Terraform in a new folder, or the web page" for none; "CloudFormation: not available yet, Terraform or the web page (asked after you pick it)" for cloudformation; otherwise "your infrastructure code (asked after you pick it)"
-  [ ] 3. <each source the user named, then each other source of the discovery result, that `cxm connect open` accepts, except GitHub>   ◆ Premium   → a page in the browser
-  More, each ◆ Premium: GitLab, Jira, Linear, Notion, ServiceNow, Slack, Microsoft Teams.
-  Premium — included during the beta.
-Connect the ticked sources? (yes, the numbers to connect, or no)
-```
+**With a question tool** (Claude Code: `AskUserQuestion`), ask one multi-select question, "Which sources do you want to connect?", with these options in this order:
 
-- GitHub is always line 1, ticked, available in the free tier and recommended, also when there is no discovery result. When GitHub is connected and healthy, show it on line 1 as "connected", not ticked.
-- The clouds and the other sources come after GitHub, never before. Each one is ◆ Premium and not ticked, unless the user named it in the request or the command argument: tick it too.
-- Another cloud (Azure, Google Cloud), or a source that `cxm connect open` does not accept, is not available here yet. When the user or the discovery result names one, show it after AWS as ◆ Premium, "ask the CloudExMachina team". If the user picks one, tell the user to request it from the CloudExMachina team.
-- Leave out of the More line each source already in the list, and each source that step 3 found connected and healthy.
-- Never show a price and never ask for a payment.
+1. **GitHub (Recommended)**: "Free tier. CI and workflow costs, and the fixes as pull requests. Opens the GitHub App install in your browser."
+   Leave it out when step 3 found GitHub connected and healthy, and say "GitHub is connected" in the welcome line instead.
+2. **AWS**: "Premium. Your cloud bill and its savings. I write the Terraform module with you and apply it only after your yes."
+3. **Another cost source**: "Premium. Azure, Google Cloud, Kubernetes (beta), Datadog or PostHog. The CloudExMachina team sets it up with you."
+4. **Tools for fixes and reports**: "GitLab, Jira, Linear, Notion, ServiceNow, Slack or Microsoft Teams. No cost data; they receive the fixes and the reports."
+
+Pre-select nothing. The user can also type an answer in "Other".
+
+**Without a question tool**, show the same four options as a short numbered list, one line each with its description, and ask "Which do you want to connect? Say the names or the numbers."
+
+Rules:
+- The clouds and the other sources come after GitHub, never before.
+- When the user named a source in the request or the command argument, say so in the welcome line, and put that option first after GitHub.
+- Never show a price, never ask for a payment, and never mention the beta.
+- Ask only this question in this step. Ask the AWS scope, code and cost export in step 5, after the user picks AWS.
+- Never name an account ID, an organization ID or a bucket that the user, step 2 or a command did not give. Never guess the CloudExMachina accounts.
 
 Answers:
-- "yes": connect the ticked sources. When no line is ticked, do not offer yes: ask "Which numbers to connect? (the numbers, or no)".
-- Numbers, for example "1 2": connect only those sources. A name from the "More" line adds that source.
-- Any other answer: change nothing, and stop.
+- **GitHub** or **AWS**: connect it in step 5.
+- **Another cost source**: ask which one in a second question, then tell the user to request it from the CloudExMachina team.
+- **Tools for fixes and reports**: ask which tools in a second question, then connect each one in step 5.
+- Nothing picked, or "no": change nothing, and stop.
 
 ## 5. Connect
 
