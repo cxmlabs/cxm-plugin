@@ -154,7 +154,7 @@ test('the connect skill proposes GitHub first and Free, opens it with the CLI, t
   assert.match(list[1], /\[ \] 2\. AWS +◆ Premium/);
   assert.match(text, /Premium — included during the beta\./);
   assert.match(text, /\*\*GitHub:\*\* run `cxm connect open github`/);
-  assert.ok(text.indexOf('scope (one AWS account') > text.indexOf('## 4.'), 'the AWS questions come after the pick list');
+  assert.ok(text.indexOf('Scope is one AWS account') > text.indexOf('## 4.'), 'the AWS questions come after the pick list');
   const step3 = text.match(/## 3\.[\s\S]*?## 4\./)[0];
   assert.doesNotMatch(step3, /the plan/);
   assert.match(text, /except GitHub/);

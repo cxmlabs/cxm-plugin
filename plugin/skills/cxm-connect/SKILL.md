@@ -66,8 +66,10 @@ Connect only the sources that the user kept in step 4, GitHub first.
 - **GitHub:** run `cxm connect open github`. It opens the GitHub connection of the organization in the browser and prints the URL. Give the URL to the user.
   After the user installs the GitHub App, the page shows the live check of the connection.
 - **AWS:** ask one short question for each field that is still unknown. A field is unknown when step 2 did not give it and no file or command can give it.
-  The fields are scope (one AWS account, or an AWS Organization from its management account), IaC tool and folder (Terraform, CloudFormation or none),
-  and cost export (an existing hourly cost export with resource IDs, or create one).
+  The fields are scope, IaC tool and folder, and cost export.
+  Scope is one AWS account, or an AWS Organization from its management account.
+  The IaC tool is Terraform, CloudFormation or none. Ask for its folder too.
+  The cost export is an existing hourly cost export with resource IDs, or one to create.
   Then follow the `cxm-connect-aws` skill. It writes the code, shows the plan and the permissions, and applies only after a second "yes".
 - **Another Git host or a tool:** run `cxm connect open <source>`, with `gitlab`, `jira`, `linear`, `notion`, `servicenow`, `slack` or `teams`.
   It opens the connection page in the browser and prints the URL. Give the URL to the user. The page runs the check and shows its result.
