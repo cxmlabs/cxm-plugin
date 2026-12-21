@@ -32,11 +32,14 @@ Use `github_workflow_costs.billable_minutes` for rounded job usage and `github_w
 
 `workflow_name` is the `name:` of the workflow file. When two workflow files in one repository have the same name, count the runs of both files.
 
-Compare equal-length windows before and after the change. Use the same repository scope and the same list rate per runner SKU in both windows. Sum billed minutes by SKU, multiply by those rates, and divide the total by the activity that the affected workflows serve.
+Include this measurement plan in the answer whenever you recommend a change to Actions costs:
 
-Use runs in the same window for a single workflow with unchanged triggers. If the change combines pull request workflows or changes how often they run, count distinct pull request head commits in each window across the affected scope. Include costs from all triggers in scope, including edits and reruns. This keeps the denominator stable when the number of workflows per commit changes. State the denominator and date range. If a count is missing, state what to collect and label any estimate.
+1. Compare equal-length windows before and after the change. Use the same repository scope and count costs from all triggers in scope, including edits and reruns.
+2. Calculate gross cost at fixed list rates in each window: multiply billed minutes for each runner SKU by that SKU's list rate, then add the results. Use the same rate table for both windows.
+3. Divide gross cost by the activity count in each window. Use workflow runs for a single workflow with unchanged triggers. If the change combines pull request workflows or changes how often they run, use distinct pull request head commits across the affected scope.
+4. Report gross cost per unit before and after the change and its difference. Billed minutes per unit alone miss savings from a move to a cheaper runner. Report net invoice cost separately to show the effect of the included allowance.
 
-Include the baseline, the estimated cost after the change, and the difference in gross cost per unit in the answer. Give the measurement plan even when you cannot calculate the figures. Show net invoice cost separately because the included allowance can change the invoice even when usage stays the same.
+If inputs are missing, still give the formula, the activity unit, and the inputs to collect. Label any estimate.
 
 ## Preserve required checks during rollout
 
