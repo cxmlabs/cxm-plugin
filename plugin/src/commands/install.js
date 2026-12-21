@@ -163,7 +163,7 @@ export async function install(argv, {
   const offer = agent && signedIn && !failures.length && terminal && !argv.includes('--yes');
   // Only an organization with no cloud gets the hand-off; a failed lookup only prints the command.
   if (offer && (await clouds().then((list) => !list.some((d) => d.status === 'active'), () => false))) {
-    console.log(`\nNext: connect a first source, from this folder. The connect command proposes GitHub (free) first, then your cloud. Nothing runs without your yes.`);
+    console.log(`\nNext: connect a first source, from this folder. The connect command proposes GitHub (free tier) first, then your cloud. Nothing runs without your yes.`);
     const answer = await prompt(`Press Enter to open ${AGENTS[agent].label} on the connect command (n or Ctrl-C: do it later). `);
     if (answer === null || ['n', 'no'].includes(answer.trim().toLowerCase())) {
       console.log(`\nNext: connect a source. Run: ${installed.map((a) => show(AGENTS[a].connect)).join('  or  ')}`);

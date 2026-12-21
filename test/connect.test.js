@@ -145,12 +145,12 @@ test('the AWS config of one account names the account and no organization', asyn
   assert.equal('aws_organization_id' in lone, false);
 });
 
-test('the connect skill proposes GitHub first and Free, opens it with the CLI, then offers the clouds as Premium', () => {
+test('the connect skill proposes GitHub first as available in the free tier, opens it with the CLI, then offers the clouds as Premium', () => {
   const text = readFileSync(new URL('../plugin/skills/cxm-connect/SKILL.md', import.meta.url), 'utf8');
   assert.match(text, /When the file is missing, continue: the list in step 4 starts with GitHub/);
-  assert.match(text, /GitHub is always line 1, ticked, Free and recommended, also when there is no discovery result/);
+  assert.match(text, /GitHub is always line 1, ticked, available in the free tier and recommended, also when there is no discovery result/);
   const list = text.match(/What to connect\?\n([\s\S]*?)```/)[1].split('\n');
-  assert.match(list[0], /\[x\] 1\. GitHub +Free, recommended/);
+  assert.match(list[0], /\[x\] 1\. GitHub +Free tier, recommended/);
   assert.match(list[1], /\[ \] 2\. AWS +◆ Premium/);
   assert.match(text, /Premium — included during the beta\./);
   assert.match(text, /\*\*GitHub:\*\* run `cxm connect open github`/);
