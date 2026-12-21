@@ -28,8 +28,8 @@ test('github-actions-reference', () => {
     assert.ok(contents.includes(`\`${detector}\``), `the reference must name ${detector}`);
   }
   assert.ok(
-    contents.includes('"member":"smells.status","operator":"equals","values":["pending"]'),
-    'the findings query must keep pending smells only',
+    contents.includes('"member":"smells.status","operator":"equals","values":["pending","qualified"]'),
+    'the findings query must include pending and qualified smells',
   );
   assert.ok(contents.includes('same name'), 'the reference must say how to count runs of workflows with one name');
 });
