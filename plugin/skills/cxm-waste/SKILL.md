@@ -1,6 +1,6 @@
 ---
 name: cxm-waste
-description: Use when the user asks about waste, anti-patterns, flagged issues, suspicious resources, GitHub Actions cost savings, "what looks wrong", OR asks for a chart of waste, OR asks to clean up / tidy / reduce waste in an environment or account (e.g. "clean up the dev environment"). Lists CloudExMachina's detected smells for the connected organization.
+description: Use when the user asks about waste, anti-patterns, flagged issues, suspicious resources, how to cut a GitHub Actions bill or reduce CI runner minutes, "what looks wrong", OR asks for a chart of waste, OR asks to clean up / tidy / reduce waste in an environment or account (e.g. "clean up the dev environment"). Lists CloudExMachina's detected smells for the connected organization.
 ---
 
 # Smells / flagged waste (CloudExMachina)
@@ -8,7 +8,8 @@ description: Use when the user asks about waste, anti-patterns, flagged issues, 
 **Read `../cxm-shared-rules.md` first** (the path is relative to this skill's base directory).
 It holds how to query CXM and how to answer, for every CXM skill. Follow it in every answer.
 
-For GitHub Actions costs and findings, use the [GitHub Actions reference](../cxm-github-actions.md).
+For GitHub Actions savings, start with the [GitHub Actions reference](../cxm-github-actions.md).
+Query the pending findings and workflow costs before ranking changes. If a query fails, say which data is missing.
 
 **Picture:** when the answer lists 3 or more categories, a bar chart of the monthly cost of the flagged resources by category, with its table.
 

@@ -20,7 +20,7 @@ All three detectors use the workflow ARN `github://<org>/<repository>/workflows/
 
 For a specific merge, use measured durations for the jobs on the same runner SKU. Round each duration up to a whole minute and add the results. Subtract the combined duration rounded up once. Include any setup that still runs in the combined job. The combined duration can also cross a minute boundary. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes the merge removes at the applicable SKU rate.
 
-## Compare cost per run
+## Measure savings before and after a change
 
 Set the dates to the period you want to measure. This query gives rounded job minutes, allocated billed minutes, gross dollars at list rate, and net dollars after discounts and the included allowance.
 
@@ -32,4 +32,12 @@ Use `github_workflow_costs.billable_minutes` for rounded job usage and `github_w
 
 `workflow_name` is the `name:` of the workflow file. When two workflow files in one repository have the same name, count the runs of both files.
 
-For each workflow, use its run count for the same dates. Compare gross dollars per run before and after the change. The included allowance can change net invoice dollars even when the jobs use the same billed minutes.
+Compare equal-length windows before and after the change. Use the same repository scope and the same list rate per runner SKU in both windows. Sum billed minutes by SKU, multiply by those rates, and divide the total by the activity that the affected workflows serve.
+
+Use runs in the same window for a single workflow with unchanged triggers. If the change combines pull request workflows or changes how often they run, count distinct pull request head commits in each window across the affected scope. Include costs from all triggers in scope, including edits and reruns. This keeps the denominator stable when the number of workflows per commit changes. State the denominator and date range. If a count is missing, state what to collect and label any estimate.
+
+Report the change in gross cost per unit. Show net invoice cost separately because the included allowance can change the invoice even when usage stays the same.
+
+## Preserve required checks during rollout
+
+Keep the old required check active while the replacement runs. Verify that the replacement covers the same events and still runs its guards when an earlier check fails. Verify that the new check passes and the ruleset accepts it before retiring the old check. Removing a check while the ruleset still requires it blocks pull requests.
