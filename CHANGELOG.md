@@ -18,6 +18,8 @@ fixes, including security fixes.
   It prints what moves and, apart, what might move after the merge.
   `CXM_COST_RESULT_FILE=<file>` also writes its JSON block to that file.
 - `cxm-cost-of-change`: lists the lines of a code change first, then gives one range in dollars per month, with each amount from `cxm cost-result`.
+- Telemetry: full-mode content and crash reports replace more credential forms, from one shared list
+  (`docs/privacy.md` lists them).
 - `cxm mcp`: lists the tools of the hosted CxM MCP and calls one of them, with the session of `cxm login`.
 - Telemetry: each `cxm cost-result` run sends one event with the shape of the result, and no content unless you set `CXM_TELEMETRY=full`. `docs/privacy.md` lists its fields.
 
