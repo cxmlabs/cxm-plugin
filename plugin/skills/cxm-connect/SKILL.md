@@ -52,11 +52,10 @@ Connect the ticked sources? (yes, the numbers to connect, or no)
 - The clouds and the other sources come after GitHub, never before. Each one is ◆ Premium and not ticked, unless the user named it in the request or the command argument: tick it too.
 - Another cloud (Azure, Google Cloud), or a source that `cxm connect open` does not accept, is not available here yet. When the user or the discovery result names one, show it after AWS as ◆ Premium, "ask the CloudExMachina team". If the user picks one, tell the user to request it from the CloudExMachina team.
 - Leave out of the More line each source already in the list, and each source that step 3 found connected and healthy.
-- When no line is ticked, ask "Which numbers to connect? (the numbers, or no)" instead of offering yes.
 - Never show a price and never ask for a payment.
 
 Answers:
-- "yes": connect the ticked sources. If no line is ticked, "yes" connects nothing: ask for the numbers.
+- "yes": connect the ticked sources. When no line is ticked, do not offer yes: ask "Which numbers to connect? (the numbers, or no)".
 - Numbers, for example "1 2": connect only those sources. A name from the "More" line adds that source.
 - Any other answer: change nothing, and stop.
 
