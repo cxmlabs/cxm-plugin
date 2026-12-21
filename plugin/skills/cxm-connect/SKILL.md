@@ -41,7 +41,7 @@ Show the list in this order, with these marks:
 ```
 What to connect?
   [x] 1. GitHub   Free, recommended   → opens the GitHub connection in the browser
-  [ ] 2. AWS      ◆ Premium           → <IaC tool> in <IaC folder>/cxm, or "your infrastructure code (asked after you pick it)" when the tool or the folder is unknown
+  [ ] 2. AWS      ◆ Premium           → "Terraform in <IaC folder>/cxm" for terraform with a known folder; "Terraform in a new folder, or the web page" for none; "CloudFormation: not available yet, Terraform or the web page (asked after you pick it)" for cloudformation; otherwise "your infrastructure code (asked after you pick it)"
   [ ] 3. <each source the user named, then each other source of the discovery result, that `cxm connect open` accepts, except GitHub>   ◆ Premium   → a page in the browser
   More, each ◆ Premium: GitLab, Jira, Linear, Notion, ServiceNow, Slack, Microsoft Teams.
   Premium — included during the beta.
