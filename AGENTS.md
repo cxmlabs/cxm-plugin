@@ -5,8 +5,14 @@
 
 Claude Code / Codex plugin that answers cloud cost and savings questions from live CloudExMachina
 data. Plain ESM Node (>= 22), zero runtime and dev dependencies, tested with `node:test`. The
-plugin is three pieces: markdown skills under `skills/`, the `cxm` CLI they shell out to
-(`bin/cxm.js` → `src/`), and hooks in `hooks/hooks.json`. Tickets are `CLO-nnnn` in Linear.
+plugin is three pieces: markdown skills under `plugin/skills/`, the `cxm` CLI they shell out to
+(`plugin/bin/cxm.js` → `plugin/src/`), and hooks in `plugin/hooks/hooks.json`. Tickets are
+`CLO-nnnn` in Linear.
+
+`plugin/` is the only directory that ships. The marketplace installs it (`"source": "./plugin"`),
+and it is the root of the `@cloudexmachina/cxm` npm package. Everything else in the repository —
+tests, CI, docs, release tooling, development skills — stays in the repository and never reaches a
+user. Put a file in `plugin/` only when an installed plugin reads it.
 Design rationale and runbooks live in `docs/`. The benchmark harness and run corpus are in the
 separate private `cxm-plugin-benchmark` repository.
 
@@ -14,19 +20,20 @@ separate private `cxm-plugin-benchmark` repository.
 
 - Never push to `main`; open a pull request. A pushed `v*` tag publishes in one workflow —
   release branch, GitHub Release, npm — with no staging registry in between.
-- Keep the package dependency-free — `package.json` declares no `dependencies` or
+- Keep the package dependency-free — `plugin/package.json` declares no `dependencies` or
   `devDependencies`, and tests, release tooling and the CLI all run on stdlib. Vendor a few lines
   before adding a package.
-- `package.json` is the only place the version is written. Never hand-edit the version in
-  `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, or `.codex-plugin/plugin.json` —
-  `npm version` (in the prepare-release workflow) runs `scripts/sync-version.mjs` to sync them, and
+- `plugin/package.json` is the only place the version is written. Never hand-edit the version in
+  `plugin/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, or
+  `plugin/.codex-plugin/plugin.json` — the prepare-release workflow runs `npm version` and then
+  `scripts/sync-version.mjs` to sync them, and
   CI and the release workflow both fail otherwise.
 - Never introduce a customer, partner, or vendor name into product-facing text — skill prompts
-  under `skills/`, anything the CLI prints, anything a hook emits. Say "your team", "this
+  under `plugin/skills/`, anything the CLI prints, anything a hook emits. Say "your team", "this
   workspace", "your organization". Attribution belongs in metadata only: `author` in the plugin
   manifests and `owner` in `.claude-plugin/marketplace.json`.
 - Every backend host derives from the one base URL stored at setup. A hostname written anywhere
-  but `src/lib/urls.js` and `src/lib/prompt.js` is a second source of truth that staging and local
+  but `plugin/src/lib/urls.js` and `plugin/src/lib/prompt.js` is a second source of truth that staging and local
   development then disagree with; `test/structure.test.js` refuses it.
 - Neither harness is the primary one. No development step may require one of them: `make test` and
   `make validate` are the contract, and both run with no agent installed. A tool that exists for
@@ -38,23 +45,23 @@ separate private `cxm-plugin-benchmark` repository.
 - The CLI computes nothing. It authenticates, shapes a query and prints the answer; joins,
   aggregation, ranking and derived figures belong in the analytics layer behind one query or one
   endpoint. A number computed on a laptop is a second implementation of a number the platform
-  publishes. `src/AGENTS.md` holds the boundary and names the two places that break it today.
+  publishes. `plugin/src/AGENTS.md` holds the boundary and names the two places that break it today.
 - Name the capability, not the service behind it. The plugin ships as readable text, so an
   internal technology named in a comment, a prompt, or CLI output tells a customer what runs
   inside the platform. The query format is the exception, because a skill that cannot say `cubejs`
   cannot write a query. `test/structure.test.js` holds a word list.
 - The release path has a human owner. `.github/`, `scripts/sync-version.mjs`,
-  `scripts/validate-manifests.mjs` and `scripts/install-cxm-shim.sh` need an SRE review — see
+  `scripts/validate-manifests.mjs` and `plugin/scripts/install-cxm-shim.sh` need an SRE review — see
   `.github/CODEOWNERS` for why.
 
 ## Where things are
 
-- The CLI, and which `lib` module to reach for before writing a request or a URL: `src/AGENTS.md`
-- The shape a skill must have, and what the structural test refuses: `skills/AGENTS.md`
+- The CLI, and which `lib` module to reach for before writing a request or a URL: `plugin/src/AGENTS.md`
+- The shape a skill must have, and what the structural test refuses: `plugin/skills/AGENTS.md`
 - How to run the suite, and what the structural tests refuse: `test/AGENTS.md`
 - The release gates and the user-facing shim: `scripts/AGENTS.md`
 - Release mechanics: `docs/releasing.md`
-- Plugin hooks are one file for both harnesses, `hooks/hooks.json`, and each command resolves
+- Plugin hooks are one file for both harnesses, `plugin/hooks/hooks.json`, and each command resolves
   `${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}` so the same line works under Claude and Codex. A command
   that names one placeholder only fails silently at runtime, because hook output goes nowhere a
   user sees. `test/manifests.test.js` is what catches it.
@@ -68,7 +75,8 @@ separate private `cxm-plugin-benchmark` repository.
 
 - `make test` (= `node --test`) runs the suite; `make validate` runs
   `scripts/validate-manifests.mjs` + `sync-version.mjs --check`, then the real
-  `claude plugin validate . --strict` when the `claude` CLI is present.
+  `claude plugin validate . --strict` and `claude plugin validate plugin --strict` when the
+  `claude` CLI is present.
 - `.github/workflows/ci.yml` runs the two cheap checks and then the suite on every pull request,
   on Node 22 and 24. A red 22 with a green 24 means the `engines` floor is wrong, not the code.
 - Release: run the **prepare-release** workflow (or `make patch|minor|major`). It pushes the
@@ -96,12 +104,24 @@ separate private `cxm-plugin-benchmark` repository.
 - Commit subjects are `scope: what the change does (CLO-nnnn)` — lowercase, imperative, the ticket
   identifier last when there is one. Pull request titles match.
 - ESM everywhere (`"type": "module"`); standalone scripts are `.mjs`.
-- Adding a directory the plugin loads from means adding it to `package.json` `files`, or `npx`
-  installs ship without it while marketplace installs work. The structural test holds the list.
-- Locally installed agent state is not tracked: `.claude/` (except `.claude/CLAUDE.md`), `.codex/`, `_bmad/`, `_bmad-output/`
-  and `.agents/skills/bmad-*/`. BMAD installs the same skills once per harness
-  (`--tools claude-code,codex`), and `_bmad/` is the state both copies read. Anything meant to
-  ship goes in `skills/`, which both harnesses load from.
+- Adding an entry to `plugin/` means adding it to `plugin/package.json` `files`, or `npx`
+  installs ship without it while marketplace installs work. The structural test holds the two
+  lists equal. `plugin/LICENSE` is a copy of `LICENSE`, and the structural test holds them equal.
+- Locally installed agent state is not tracked: `.claude/` except the `.claude/skills` link and
+  `.claude/CLAUDE.md`, `.codex/`, `_bmad/`, `_bmad-output/` and `.agents/skills/bmad-*/`. BMAD
+  installs its skills for each harness (`--tools claude-code,codex`). Through the link, both
+  installs write the same `.agents/skills/bmad-*/` folders, and `_bmad/` is the state they read.
+  Anything meant to ship goes in `plugin/skills/`, which both harnesses load from.
+- Development skills live in `.agents/skills/<name>/SKILL.md`. They help to work on this
+  repository and never ship. Codex reads `.agents/skills/`. Claude Code reads `.claude/skills/`,
+  and `.claude/skills` is a tracked link to `../.agents/skills`, so one copy serves both harnesses.
+  Do not run `cxm setup` in this repository: it installs the shipped skills into the same folder.
+- This repository is public, so a development skill is public too. It uses only what this
+  repository shows: code, tests, CI, release and manifests. A skill that names or reads a private
+  system (the platform source, the knowledge base, the benchmark, an internal URL, a customer
+  tenant) goes in the private `cxm-plugin-benchmark` repository.
+- Before you pull the commit that adds the link, move a local `.claude/skills/` folder out of the
+  clone. Git replaces the ignored folder with the link and deletes its files without a warning.
 
 <!-- /bmad:context -->
 
@@ -119,7 +139,8 @@ Decided on 2026-11-24. `docs/api-and-mcp.md` gives the reasons and an example of
 
 ## Claude-only reply renderer
 
-`hooks/visuals.js` is a Claude Code hooks module, named from `.claude-plugin/plugin.json` through
-`hooks/visuals.json`. Codex reads `hooks/hooks.json` only, so keep command hooks there and keep
-`modules` out of it. `claude plugin test .` runs `hooks/visuals.test.tsx`; CI has no `claude`, so
-run it before you push a change to the module or to `src/lib/viz.js`.
+`plugin/hooks/visuals.js` is a Claude Code hooks module, named from
+`plugin/.claude-plugin/plugin.json` through `plugin/hooks/visuals.json`. Codex reads
+`plugin/hooks/hooks.json` only, so keep command hooks there and keep `modules` out of it.
+`claude plugin test plugin` runs `plugin/hooks/visuals.test.tsx`; CI has no `claude`, so run it
+before you push a change to the module or to `plugin/src/lib/viz.js`.

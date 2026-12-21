@@ -1,2 +1,2 @@
 # The PostHog project key is a public, write-only ingestion key.
-src/lib/telemetry.js:generic-api-key:14
+plugin/src/lib/telemetry.js:generic-api-key:14

@@ -1,7 +1,10 @@
 node_modules/
 *.log
 .DS_Store
+# .claude/skills is tracked: it is a link to .agents/skills, the development skills of both harnesses.
+# .claude/CLAUDE.md is tracked: it imports AGENTS.md for Claude Code.
 .claude/*
+!.claude/skills
 !.claude/CLAUDE.md
 .codex/
 # benchmark/results/ is committed on purpose — it is the shared run corpus a teammate continues from.
@@ -10,6 +13,6 @@ benchmark/presentation.html
 benchmark/deck-v2.html
 _bmad/
 _bmad-output/
-# BMAD installs the same skills once per harness. Neither copy is tracked; `_bmad/` is the
-# state both read, and re-running the installer rebuilds them.
+# Both BMAD installs write their skills here: Codex directly, Claude through the .claude/skills
+# link. They are not tracked; `_bmad/` is their state, and the installer rebuilds them.
 .agents/skills/bmad-*/

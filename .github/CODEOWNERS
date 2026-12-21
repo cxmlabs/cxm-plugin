@@ -25,4 +25,4 @@
 /.github/                           @cxmlabs/sre
 /scripts/sync-version.mjs           @cxmlabs/sre
 /scripts/validate-manifests.mjs     @cxmlabs/sre
-/scripts/install-cxm-shim.sh        @cxmlabs/sre
+/plugin/scripts/install-cxm-shim.sh @cxmlabs/sre

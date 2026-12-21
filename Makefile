@@ -1,4 +1,4 @@
-# Release helpers. package.json holds the version. A release runs in CI: prepare-release.yml
+# Release helpers. plugin/package.json holds the version. A release runs in CI: prepare-release.yml
 # bumps it on a branch and opens the PR (main is protected); merging it runs tag-release.yml,
 # which tags the version and starts release.yml.
 .PHONY: help test validate schema patch minor major version
@@ -11,7 +11,7 @@ help:
 	@echo "make version             show the current version"
 
 version:
-	@node -p "require('./package.json').version"
+	@node -p "require('./plugin/package.json').version"
 
 test:
 	node --test
@@ -25,7 +25,7 @@ schema:
 # be there; Codex ships no equivalent, so nothing here may depend on either.
 validate:
 	npm run --silent validate:plugin
-	@if command -v claude >/dev/null 2>&1; then claude plugin validate . --strict; else echo "claude CLI absent - the manifests were still validated above"; fi
+	@if command -v claude >/dev/null 2>&1; then claude plugin validate . --strict && claude plugin validate plugin --strict; else echo "claude CLI absent - the manifests were still validated above"; fi
 
 patch minor major:
 	gh workflow run prepare-release.yml -f level=$@

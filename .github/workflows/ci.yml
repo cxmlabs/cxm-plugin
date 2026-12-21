@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor `package.json` claims, and the current release. A feature that needs
+        # The floor `plugin/package.json` claims, and the current release. A feature that needs
         # a newer Node turns 22 red, which is the engines field being wrong rather than
         # the code.
         node: ["22", "24"]
@@ -36,7 +36,7 @@ jobs:
       # The two cheap checks first, before the suite. Both are stdlib and finish in a
       # second, so a version that was bumped in one manifest and not the others goes red
       # immediately rather than surfacing as an assertion inside the suite.
-      - name: Every manifest carries the package.json version
+      - name: Every manifest carries the plugin/package.json version
         run: node scripts/sync-version.mjs --check
       - name: The manifests parse and declare paths that exist
         run: node scripts/validate-manifests.mjs

@@ -1,7 +1,7 @@
 <!-- bmad:context -->
 <!-- Verified 2026-10-02 against 5623e6e. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
-## src/
+## plugin/src/
 
 The `cxm` CLI behind `bin/cxm.js`. It is a thin authenticated wrapper around the data APIs: it
 carries the session, shapes a query, and prints the answer. The analytics layer computes.

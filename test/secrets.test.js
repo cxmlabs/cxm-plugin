@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { redactSecrets } from '../src/lib/secrets.js';
+import { redactSecrets } from '../plugin/src/lib/secrets.js';
 
 // Fake bodies, assembled so that no scanner reads a real credential in this file.
 const v = (head = '') => `${head}Fake${'q7'.repeat(10)}`;

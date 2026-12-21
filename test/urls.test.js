@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deriveHosts } from '../src/lib/urls.js';
-import { parseHostFlags } from '../src/lib/host-flags.js';
+import { deriveHosts } from '../plugin/src/lib/urls.js';
+import { parseHostFlags } from '../plugin/src/lib/host-flags.js';
 
 // The derivation tests must ignore any CXM_*_URL overrides present in the ambient shell.
 for (const key of ['CXM_WEBSITE_URL', 'CXM_TENANT_API_URL', 'CXM_ORG_API_URL', 'CXM_CUBE_URL', 'CXM_MCP_URL']) {

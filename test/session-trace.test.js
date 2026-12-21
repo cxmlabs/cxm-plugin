@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awsCall, buildSessionTrace, cxmCommand, redact } from '../src/lib/session-trace.js';
+import { awsCall, buildSessionTrace, cxmCommand, redact } from '../plugin/src/lib/session-trace.js';
 
 const at = (s) => `2026-10-12T10:00:${String(s).padStart(2, '0')}.000Z`;
 const assistant = (id, s, content, usage = { input_tokens: 10, output_tokens: 5 }) => ({
