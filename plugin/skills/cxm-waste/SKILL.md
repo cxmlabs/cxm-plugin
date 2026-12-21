@@ -9,7 +9,7 @@ description: Use when the user asks about waste, anti-patterns, flagged issues, 
 It holds how to query CXM and how to answer, for every CXM skill. Follow it in every answer.
 
 For GitHub Actions savings, start with the [GitHub Actions reference](../cxm-github-actions.md).
-Query the pending findings and workflow costs before ranking changes. If a query fails, say which data is missing.
+Query pending and qualified findings and workflow costs before ranking changes. If a query fails, say which data is missing. Include the before-and-after measure and the required-check rollout order in the answer.
 
 **Picture:** when the answer lists 3 or more categories, a bar chart of the monthly cost of the flagged resources by category, with its table.
 

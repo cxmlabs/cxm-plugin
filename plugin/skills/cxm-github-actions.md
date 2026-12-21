@@ -4,10 +4,10 @@ GitHub rounds each billable job up to a whole minute before it adds the minutes 
 
 ## Find workflow savings candidates
 
-Run this query to list GitHub Actions findings. Use the detector IDs in the evidence to identify each finding.
+Run this query to list pending and qualified GitHub Actions findings. Use the detector IDs in the evidence to identify each finding.
 
 ```bash
-cxm analytics query '{"dimensions":["smells.arn","smells.signal","smells.detector_evidence","smells.estimated_monthly_cost"],"filters":[{"member":"smells.status","operator":"equals","values":["pending"]},{"member":"smells.cloud_provider_id","operator":"equals","values":["github"]},{"member":"smells.detector_evidence","operator":"contains","values":["github_actions_short_job_rounding","github_actions_x64_runner","github_actions_matrix_job_merge"]}],"order":{"smells.estimated_monthly_cost":"desc"}}'
+cxm analytics query '{"dimensions":["smells.arn","smells.signal","smells.detector_evidence","smells.estimated_monthly_cost"],"filters":[{"member":"smells.status","operator":"equals","values":["pending","qualified"]},{"member":"smells.cloud_provider_id","operator":"equals","values":["github"]},{"member":"smells.detector_evidence","operator":"contains","values":["github_actions_short_job_rounding","github_actions_x64_runner","github_actions_matrix_job_merge"]}],"order":{"smells.estimated_monthly_cost":"desc"}}'
 ```
 
 All three detectors use the workflow ARN `github://<org>/<repository>/workflows/<id>`. Read `savings_estimate` in the evidence for a single workflow. For a group, read `member_savings` by workflow ARN. Estimated monthly cost describes the cost of the flagged scope.
@@ -36,7 +36,7 @@ Compare equal-length windows before and after the change. Use the same repositor
 
 Use runs in the same window for a single workflow with unchanged triggers. If the change combines pull request workflows or changes how often they run, count distinct pull request head commits in each window across the affected scope. Include costs from all triggers in scope, including edits and reruns. This keeps the denominator stable when the number of workflows per commit changes. State the denominator and date range. If a count is missing, state what to collect and label any estimate.
 
-Report the change in gross cost per unit. Show net invoice cost separately because the included allowance can change the invoice even when usage stays the same.
+Include the baseline, the estimated cost after the change, and the difference in gross cost per unit in the answer. Give the measurement plan even when you cannot calculate the figures. Show net invoice cost separately because the included allowance can change the invoice even when usage stays the same.
 
 ## Preserve required checks during rollout
 
