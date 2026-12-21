@@ -66,8 +66,9 @@ separate private `cxm-plugin-benchmark` repository.
   that names one placeholder only fails silently at runtime, because hook output goes nowhere a
   user sees. `test/manifests.test.js` is what catches it.
 - These instructions load once per harness and are written once. Codex reads `AGENTS.md`
-  directly; `CLAUDE.md` is a one-line `@AGENTS.md` import and holds no content of its own. A rule
-  written in `CLAUDE.md` is a rule Codex never sees.
+  directly; `.claude/CLAUDE.md` is a one-line `@../AGENTS.md` import and holds no content of its own
+  (a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`). A rule written in it is a
+  rule Codex never sees.
 - Benchmark harness and run corpus: the separate private `cxm-plugin-benchmark` repository
 
 ## Running and verifying
@@ -106,11 +107,11 @@ separate private `cxm-plugin-benchmark` repository.
 - Adding an entry to `plugin/` means adding it to `plugin/package.json` `files`, or `npx`
   installs ship without it while marketplace installs work. The structural test holds the two
   lists equal. `plugin/LICENSE` is a copy of `LICENSE`, and the structural test holds them equal.
-- Locally installed agent state is not tracked: `.claude/` except the `.claude/skills` link,
-  `.codex/`, `_bmad/`, `_bmad-output/` and `.agents/skills/bmad-*/`. BMAD installs its skills for
-  each harness (`--tools claude-code,codex`). Through the link, both installs write the same
-  `.agents/skills/bmad-*/` folders, and `_bmad/` is the state they read. Anything meant to ship
-  goes in `plugin/skills/`, which both harnesses load from.
+- Locally installed agent state is not tracked: `.claude/` except the `.claude/skills` link and
+  `.claude/CLAUDE.md`, `.codex/`, `_bmad/`, `_bmad-output/` and `.agents/skills/bmad-*/`. BMAD
+  installs its skills for each harness (`--tools claude-code,codex`). Through the link, both
+  installs write the same `.agents/skills/bmad-*/` folders, and `_bmad/` is the state they read.
+  Anything meant to ship goes in `plugin/skills/`, which both harnesses load from.
 - Development skills live in `.agents/skills/<name>/SKILL.md`. They help to work on this
   repository and never ship. Codex reads `.agents/skills/`. Claude Code reads `.claude/skills/`,
   and `.claude/skills` is a tracked link to `../.agents/skills`, so one copy serves both harnesses.
