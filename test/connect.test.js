@@ -160,7 +160,8 @@ test('the connect skill proposes GitHub first and Free, opens it with the CLI, t
   assert.match(text, /except GitHub/);
   assert.match(text, /When no line is ticked/);
   assert.match(text, /asked after you pick it/);
-  assert.match(text, /names one, show it after AWS/);
+  assert.match(list[2], /each source the user named/);
+  assert.match(text, /When the user or the discovery result names one, show it after AWS/);
   assert.match(text, /no file or command can give/);
   assert.match(text, /unless the user named it/);
   assert.match(text, /a discovery source that `cxm connect open` does not accept/i);

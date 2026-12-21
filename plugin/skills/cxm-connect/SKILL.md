@@ -42,7 +42,7 @@ Show the list in this order, with these marks:
 What to connect?
   [x] 1. GitHub   Free, recommended   → opens the GitHub connection in the browser
   [ ] 2. AWS      ◆ Premium           → <IaC tool> in <IaC folder>/cxm, or "your infrastructure code (asked after you pick it)" when the tool or the folder is unknown
-  [ ] 3. <each other source of the discovery result that `cxm connect open` accepts, except GitHub>   ◆ Premium   → a page in the browser
+  [ ] 3. <each source the user named, then each other source of the discovery result, that `cxm connect open` accepts, except GitHub>   ◆ Premium   → a page in the browser
   More, each ◆ Premium: GitLab, Jira, Linear, Notion, ServiceNow, Slack, Microsoft Teams.
   Premium — included during the beta.
 Connect the ticked sources? (yes, the numbers to connect, or no)
@@ -51,7 +51,7 @@ Connect the ticked sources? (yes, the numbers to connect, or no)
 - GitHub is always line 1, ticked, Free and recommended, also when there is no discovery result. When GitHub is connected and healthy, show it on line 1 as "connected", not ticked.
 - The clouds and the other sources come after GitHub, never before. Each one is ◆ Premium and not ticked, unless the user named it in the request or the command argument: tick it too.
 - A discovery source that `cxm connect open` does not accept (it accepts only `gitlab`, `jira`, `linear`, `notion`, `servicenow`, `slack` and `teams`, besides GitHub) shows as ◆ Premium, "ask the CloudExMachina team", like another cloud. If the user picks it, tell the user to request it from the CloudExMachina team.
-- Another cloud (Azure, Google Cloud) is not available here yet. When the discovery result names one, show it after AWS as ◆ Premium, "ask the CloudExMachina team". If the user picks one, tell the user to request it from the CloudExMachina team.
+- Another cloud (Azure, Google Cloud) is not available here yet. When the user or the discovery result names one, show it after AWS as ◆ Premium, "ask the CloudExMachina team". If the user picks one, tell the user to request it from the CloudExMachina team.
 - Leave out of the More line each source already in the list, and each source that step 3 found connected and healthy.
 - When no line is ticked, ask "Which numbers to connect? (the numbers, or no)" instead of offering yes.
 - Never show a price and never ask for a payment.
