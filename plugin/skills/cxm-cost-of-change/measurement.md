@@ -151,7 +151,7 @@ After 502, 503 or 504 on each try, it prints `CXM did not answer: HTTP <status> 
 - **Page.** Each page of a paged response is one more request with the same billed units. A change of batch size, period or time window moves billed units only when it changes the number of pages or of requests.
 - Price the success path. Name the retry count of the code in a `doubt`.
 - **Query.** The query service (product code `AmazonAthena`) bills the scan of each query rounded up to the next MB, with a 10 MB minimum.
-- **CI.** Multiply monthly runs by minutes per run and the rate. Count every trigger. See [GitHub Actions](../cxm-github-actions.md).
+- **CI.** Count every trigger. Price minutes per run. See [GitHub Actions measurement](../cxm-github-actions.md).
 - **Storage.** Price the steady state: the daily volume × the retention days. Use the volume that the storage usage type bills.
 - When a service stores a different volume than it ingests, read the ratio of stored to ingested bytes from the bill of the same resource (`costs.asset_arn`). With no ratio, or with no retention in the code, use a D factor.
 - **Read window.** The bytes of a read are the sum of the bytes that the resources it reads ingested in the read window. For log groups, read `costs.sum_usage_amount` by `costs.asset_arn` on the ingestion usage type.
