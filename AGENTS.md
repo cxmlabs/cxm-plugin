@@ -106,10 +106,21 @@ separate private `cxm-plugin-benchmark` repository.
 - Adding an entry to `plugin/` means adding it to `plugin/package.json` `files`, or `npx`
   installs ship without it while marketplace installs work. The structural test holds the two
   lists equal. `plugin/LICENSE` is a copy of `LICENSE`, and the structural test holds them equal.
-- Locally installed agent state is not tracked: `.claude/`, `.codex/`, `_bmad/`, `_bmad-output/`
-  and `.agents/skills/bmad-*/`. BMAD installs the same skills once per harness
-  (`--tools claude-code,codex`), and `_bmad/` is the state both copies read. Anything meant to
-  ship goes in `plugin/skills/`, which both harnesses load from.
+- Locally installed agent state is not tracked: `.claude/` except the `.claude/skills` link,
+  `.codex/`, `_bmad/`, `_bmad-output/` and `.agents/skills/bmad-*/`. BMAD installs its skills for
+  each harness (`--tools claude-code,codex`). Through the link, both installs write the same
+  `.agents/skills/bmad-*/` folders, and `_bmad/` is the state they read. Anything meant to ship
+  goes in `plugin/skills/`, which both harnesses load from.
+- Development skills live in `.agents/skills/<name>/SKILL.md`. They help to work on this
+  repository and never ship. Codex reads `.agents/skills/`. Claude Code reads `.claude/skills/`,
+  and `.claude/skills` is a tracked link to `../.agents/skills`, so one copy serves both harnesses.
+  Do not run `cxm setup` in this repository: it installs the shipped skills into the same folder.
+- This repository is public, so a development skill is public too. It uses only what this
+  repository shows: code, tests, CI, release and manifests. A skill that names or reads a private
+  system (the platform source, the knowledge base, the benchmark, an internal URL, a customer
+  tenant) goes in the private `cxm-plugin-benchmark` repository.
+- Before you pull the commit that adds the link, move a local `.claude/skills/` folder out of the
+  clone. Git replaces the ignored folder with the link and deletes its files without a warning.
 
 <!-- /bmad:context -->
 
