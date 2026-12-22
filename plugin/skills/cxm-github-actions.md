@@ -20,6 +20,15 @@ All three detectors use the workflow ARN `github://<org>/<repository>/workflows/
 
 For a specific merge, use measured durations for the jobs on the same runner SKU. Round each duration up to a whole minute and add the results. Subtract the combined duration rounded up once. Include any setup that still runs in the combined job. The combined duration can also cross a minute boundary. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes the merge removes at the applicable SKU rate.
 
+## Diagnose duplicate and superseded runs
+
+Read the accessible workflow definitions, provider run and job records, or supplied operations export before ranking changes. Use the export when access is denied or incomplete. Empty findings and aggregate costs alone cannot establish that a workflow has no waste.
+
+- For duplicate validation, compare runs on the same head and equivalent check coverage in the same repository. Check the workflow and event. A push and a pull request can repeat the same validation, but a release, deployment, or merge group serves a different purpose.
+- For superseded validation, compare different heads of the same pull request or branch within the same workflow. Use repository, workflow, run ID and attempt, event, head, pull request or ref, job start and end, replacement time and runner SKU. Price only execution elapsed after the replacement arrives. Compare rounded minutes at the current SKU rate and count overlapping savings once.
+- Scope cancellation to replaceable validation in the same workflow and pull request. Keep merge groups, releases, package publication and deployments out of that cancellation group.
+- State the current-window opportunity separately from any billing trend. Compare matching scopes and complete windows, or report an unverified trend. If evidence is missing, name the records needed and leave the savings unmeasured.
+
 ## Measure savings before and after a change
 
 Set the dates to the period you want to measure. This query gives rounded job minutes, allocated billed minutes, gross dollars at list rate, and net dollars after discounts and the included allowance.
@@ -44,3 +53,11 @@ State the source and count of the activity unit. If you cannot verify the count 
 ## Preserve required checks during rollout
 
 Keep the old required check active while the replacement runs. Verify that the replacement covers the same events and still runs its guards when an earlier check fails. Verify that the new check passes and the ruleset accepts it before retiring the old check. Removing a check while the ruleset still requires it blocks pull requests.
+
+## Select affected checks
+
+Keep one required gate that always reports on pull requests and `merge_group` events, even after a dependency fails or is skipped. Include shared dependencies and affected dependents. For an incomplete diff, run all checks. Distinguish an explicit empty expected set for a verified unaffected change from missing selector output.
+
+Require every expected check to succeed. Treat an unexpected skip, failure, cancellation or missing result as a gate failure. Fail the gate if the expected set cannot be recovered. An intentionally skipped job is acceptable only when the selector marked it out of scope. Use a single status name and keep workflow-level path filters off the required gate.
+
+Test docs-only changes, shared changes, incomplete diffs, failures, unexpected skips and a merge group before the rollout. Include the gate's billed work in the cost estimate.

@@ -204,3 +204,22 @@ test('the cxm-connect-aws skill keeps Terraform state out of the commit it sugge
   assert.match(skill, /\*\.tfstate/);
   assert.doesNotMatch(skill, /git add <IaC folder>\/cxm\s*&&/);
 });
+
+test('github-actions-run-evidence', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /same head and equivalent check coverage/);
+  assert.match(reference, /different heads of the same pull request/);
+  assert.match(reference, /supplied operations export/);
+  assert.match(reference, /unverified trend/);
+  assert.match(reference, /elapsed after the replacement arrives/);
+});
+
+test('github-actions-affected-check-gate', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  const waste = read('plugin/skills/cxm-waste/SKILL.md');
+  assert.match(waste, /affected CI checks/);
+  assert.match(reference, /explicit empty expected set/);
+  assert.match(reference, /unexpected skip/);
+  assert.match(reference, /merge_group/);
+  assert.match(reference, /incomplete diff/);
+});
