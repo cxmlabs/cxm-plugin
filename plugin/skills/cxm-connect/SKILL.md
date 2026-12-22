@@ -72,7 +72,9 @@ Connect only the sources that the user kept in step 4, GitHub first.
 - **AWS:** ask one short question for each field that is still unknown. A field is unknown when step 2 did not give it and the user did not give it. Never fill the scope from a command.
   The fields are scope, IaC tool and folder, and cost export.
   Scope is one AWS account, or an AWS Organization from its management account.
-  Ask the account ID of the scope. When step 3 lists that AWS account as connected and healthy, or an AWS Organization that holds it, tell the user that it is already connected, and stop for AWS. When it fails its check, continue: the steps below repair it.
+  Ask for the account ID of the scope when you do not know it yet. When step 3 lists a connected and healthy datasource of the same scope kind for that account, tell the user that it is already connected, and stop for AWS. A lone management account does not block its whole Organization.
+  When step 3 lists a connected and healthy AWS Organization and the account is not its management account, ask whether the account belongs to that Organization, without printing the Organization ID. On yes, tell the user that the Organization already covers it, and stop for AWS.
+  When the matching datasource fails its check, continue: the steps below repair it.
   The IaC tool is Terraform, CloudFormation or none. Ask for its folder too.
   The cost export is an existing hourly cost export with resource IDs, or one to create.
   Then follow the `cxm-connect-aws` skill. It writes the code, shows the plan and the permissions, and applies only after a second "yes".
