@@ -167,7 +167,11 @@ test('the connect skill asks one question with GitHub first, then the clouds, th
   assert.match(step4, /The pick is the "yes"/);
   assert.match(step4, /typed in "Other"/);
   assert.match(step4, /an unclear answer: change nothing, and stop/);
-  assert.match(step4, /when nothing is connected yet, that one source opens the workspace/);
+  assert.match(step4, /when nothing is connected yet, that one connected source gives access to the workspace/);
+  const step5 = text.match(/## 5\.[\s\S]*?(## 6\.|$)/)[0];
+  assert.match(step5, /same scope kind for that account, tell the user that it is already connected/);
+  assert.match(step5, /ask whether the account belongs to that Organization, without printing the Organization ID/);
+  assert.match(step5, /When the matching datasource fails its check, continue/);
   assert.doesNotMatch(text, /"sources"|"cloud"/);
   assert.match(step4, /Never guess the CloudExMachina accounts/);
   assert.match(step4, /Ask only this question in this step/);
