@@ -167,7 +167,8 @@ test('the connect skill asks one question with GitHub first, then the clouds, th
   assert.match(step4, /The pick is the "yes"/);
   assert.match(step4, /typed in "Other"/);
   assert.match(step4, /an unclear answer: change nothing, and stop/);
-  assert.match(step4, /when nothing is connected yet, that one source opens the workspace/);
+  assert.match(step4, /when nothing is connected yet, that one connected source gives access to the workspace/);
+  assert.match(step4, /already lists is not connected again/);
   assert.doesNotMatch(text, /"sources"|"cloud"/);
   assert.match(step4, /Never guess the CloudExMachina accounts/);
   assert.match(step4, /Ask only this question in this step/);

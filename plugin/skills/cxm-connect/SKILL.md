@@ -35,7 +35,7 @@ Keep what these two commands return for step 4. Ask no question in this step.
 
 ## 4. Ask which sources to connect
 
-Open with one welcome line: the organization name, and, when nothing is connected yet, that one source opens the workspace. Then ask one question.
+Open with one welcome line: the organization name, and, when nothing is connected yet, that one connected source gives access to the workspace. Then ask one question.
 
 **With a question tool** (Claude Code: `AskUserQuestion`), ask one multi-select question, "Which sources do you want to connect?", with these options in this order:
 
@@ -45,7 +45,7 @@ Open with one welcome line: the organization name, and, when nothing is connecte
 3. **Another cost source**: "Premium. Azure, Google Cloud, Kubernetes, Datadog or PostHog. The CloudExMachina team sets it up with you."
 4. **Tools for fixes and reports**: "GitLab, Jira, Linear, Notion, ServiceNow, Slack or Microsoft Teams. No cost data; they receive the fixes and the reports."
 
-Except for GitHub and AWS, remove from the option text each source that step 3 found connected and healthy, and leave out an option with no source left. When AWS is connected and healthy, keep it as "AWS ✓ connected", so the user can add another account. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
+Except for GitHub and AWS, remove from the option text each source that step 3 found connected and healthy, and leave out an option with no source left. When AWS is connected and healthy, keep it as "AWS ✓ connected", so the user can add another account. In step 5, an account or organization that step 3 already lists is not connected again: say so and ask for another scope. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
 
 **Without a question tool**, show the same four options as a short numbered list, one line each with its description, and ask "Which do you want to connect? Say the names or the numbers."
 
@@ -58,8 +58,8 @@ Rules:
 
 Answers:
 - **GitHub** or **AWS**: connect it in step 5. The pick is the "yes" to open the GitHub page, or to write the AWS module and run `terraform plan`, which reads the AWS account. Say so before you start.
-- **Another cost source**: ask which one in a second question as plain text that lists every name (a question tool holds four options at most), then tell the user to request it from the CloudExMachina team, who sets it up.
-- **Tools for fixes and reports**: ask which tools in a second question as plain text that lists every name, then run `cxm connect open <source>` for each one in step 5.
+- **Another cost source**: ask which one in a second question as plain text that lists only the names the option still holds (a question tool holds four options at most), then tell the user to request it from the CloudExMachina team, who sets it up.
+- **Tools for fixes and reports**: ask which tools in a second question as plain text that lists only the names the option still holds, then run `cxm connect open <source>` for each one in step 5.
 - A name typed in "Other": treat it as a pick of that source. For a source that no option names, tell the user to request it from the CloudExMachina team.
 - Nothing picked, "no", or an unclear answer: change nothing, and stop.
 
