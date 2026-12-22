@@ -45,7 +45,7 @@ Open with one welcome line: the organization name, and, when nothing is connecte
 3. **Another cost source**: "Premium. Azure, Google Cloud, Kubernetes, Datadog or PostHog. The CloudExMachina team sets it up with you."
 4. **Tools for fixes and reports**: "GitLab, Jira, Linear, Notion, ServiceNow, Slack or Microsoft Teams. No cost data; they receive the fixes and the reports."
 
-Except for GitHub and AWS, remove from the option text each source that step 3 found connected and healthy, and leave out an option with no source left. When AWS is connected and healthy, keep it as "AWS ✓ connected", so the user can add another account. In step 5, an account or organization that step 3 already lists is not connected again: say so and ask for another scope. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
+Except for GitHub and AWS, remove from the option text each source that step 3 found connected and healthy, and leave out an option with no source left. When AWS is connected and healthy, keep it as "AWS ✓ connected", so the user can add another account. Write "repair" after the name of a source that fails its check. Pre-select nothing. The user can also type an answer in "Other".
 
 **Without a question tool**, show the same four options as a short numbered list, one line each with its description, and ask "Which do you want to connect? Say the names or the numbers."
 
@@ -72,6 +72,7 @@ Connect only the sources that the user kept in step 4, GitHub first.
 - **AWS:** ask one short question for each field that is still unknown. A field is unknown when step 2 did not give it and the user did not give it. Never fill the scope from a command.
   The fields are scope, IaC tool and folder, and cost export.
   Scope is one AWS account, or an AWS Organization from its management account.
+  Ask the account ID of the scope. When step 3 lists that AWS account as connected and healthy, or an AWS Organization that holds it, tell the user that it is already connected, and stop for AWS. When it fails its check, continue: the steps below repair it.
   The IaC tool is Terraform, CloudFormation or none. Ask for its folder too.
   The cost export is an existing hourly cost export with resource IDs, or one to create.
   Then follow the `cxm-connect-aws` skill. It writes the code, shows the plan and the permissions, and applies only after a second "yes".

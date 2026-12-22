@@ -6,7 +6,7 @@ fixes, including security fixes.
 
 ## Unreleased
 
-- `/cxm-agent-plugin:connect` asks one question to pick the sources: GitHub first, then AWS, the other cost sources, and the tools for fixes and reports apart. The setup questions come after the pick. It names only an account or organization ID that you gave or that `.cxm/connect-plan.json` holds, and it does not connect an AWS account that is already connected.
+- `/cxm-agent-plugin:connect` asks one question to pick the sources: GitHub first, then AWS, the other cost sources, and the tools for fixes and reports apart. The setup questions come after the pick. It names only an account or organization ID that you gave or that `.cxm/connect-plan.json` holds. It does not connect again an AWS account that is already connected and healthy, and it repairs one that fails its check.
 - `cxm price --datasource`: lists the datasources with a published rate, then the dimensions and units of one datasource, and prints the published rate of one dimension. With no published rate it prints `result: no_rate_found`.
 - `cxm price --service gce`: returns the hourly and monthly list price of a Google Cloud Platform machine type (predefined E2, N1, N2 and N2D). It takes no `--count` and no `--hours`. It ignores `--os`, `--engine`, `--deployment` and `--tenancy`, and says so on stderr. An organization with no Google Cloud Platform datasource gets `result: no_gcp_datasource`.
 - Cost hook after a Terraform edit: it finds the `machine_type` of a Google Cloud Platform resource, takes its region from `zone`, and gives the `cxm price --service gce` command. The example command is now `cxm price --service <service> --instance-type <type> --region <region>`, with the region the scan found.
