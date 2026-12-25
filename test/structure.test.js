@@ -238,7 +238,7 @@ test('github-actions-merge-run-time', () => {
   const reference = read('plugin/skills/cxm-github-actions.md');
   assert.match(reference, /run time of the merged job in each past run/);
   assert.match(reference, /provider run and job records, or from the supplied operations export/);
-  assert.match(reference, /repository, workflow, run ID and attempt/);
+  assert.match(reference, /Group the jobs by repository, workflow, run ID and attempt/);
   assert.match(reference, /repository, head commit and event/);
   assert.match(reference, /pair each attempt once/);
   assert.match(reference, /run times of the jobs on the same runner SKU and runner labels\. Include any setup/);
