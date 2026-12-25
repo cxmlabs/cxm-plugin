@@ -25,7 +25,7 @@ For each merge that you propose, compute the run time of the merged job in each 
 1. Group the jobs by repository, workflow, run ID and attempt. For a merge across workflows, pair the runs by repository, head commit and event. When several runs or attempts share that key, pair each attempt once, in start order. Count no removed minutes for an attempt with no partner.
 2. In each run, add the run times of the jobs on the same runner SKU and runner labels. Include any setup that still runs in the merged job.
 3. Give the median of this sum with its spread.
-4. Give the count or the share of runs where the sum bills one more minute than your plan claims.
+4. Give the count or the share of runs where the sum bills one more minute, or more, than your plan claims.
 
 If you can read neither source, name the records that you need. Leave the saving of the merge unmeasured.
 

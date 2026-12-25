@@ -246,6 +246,7 @@ test('github-actions-merge-run-time', () => {
   assert.match(reference, /count or the share of runs where the sum bills one more minute/);
   assert.match(reference, /In each run, round each job run time/);
   assert.match(reference, /Never price the merge from the median/);
+  assert.match(reference, /one more minute, or more,/);
 });
 
 test('github-actions-merge-unmeasured', () => {
