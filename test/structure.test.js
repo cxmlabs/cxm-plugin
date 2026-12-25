@@ -249,6 +249,7 @@ test('github-actions-merge-run-time', () => {
   assert.match(reference, /one more minute, or more,/);
   assert.match(reference, /Subtract the minutes that the merge adds/);
   assert.match(reference, /partial rerun repeats the whole merged job/);
+  assert.match(reference, /a run is one attempt of one run ID/);
 });
 
 test('github-actions-merge-unmeasured', () => {
