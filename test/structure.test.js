@@ -250,6 +250,15 @@ test('github-actions-merge-run-time', () => {
   assert.match(reference, /Subtract the minutes that the merge adds/);
   assert.match(reference, /partial rerun repeats the whole merged job/);
   assert.match(reference, /a run is one attempt of one run ID/);
+  assert.match(reference, /treat each paired set of attempts as one run/);
+  assert.match(reference, /use the longest measured run time of that job, and say so/);
+  assert.match(reference, /a copy of each job that did not rerun/);
+  assert.match(reference, /A copy starts before its attempt starts/);
+  assert.match(reference, /For a copied job, use the run time of the copy/);
+  assert.match(reference, /Leave out each run in which none of those jobs ran/);
+  assert.match(reference, /An attempt with no partner is a run of its own/);
+  assert.match(reference, /Use only the jobs that ran in that run/);
+  assert.match(reference, /Price only the minutes that remain after this subtraction/);
 });
 
 test('github-actions-merge-unmeasured', () => {
