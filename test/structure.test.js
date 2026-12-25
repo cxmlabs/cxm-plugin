@@ -223,3 +223,45 @@ test('github-actions-affected-check-gate', () => {
   assert.match(reference, /merge_group/);
   assert.match(reference, /incomplete diff/);
 });
+
+test('github-actions-rounding-estimate', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  const row = reference.split('\n').find((line) => line.startsWith('| `github_actions_short_job_rounding` |'));
+  assert.match(row, /Only the billed minutes that a modelled merge removes/);
+  assert.match(row, /merges short jobs of one run/);
+  assert.match(row, /same commit, event, runner SKU and runner labels/);
+  assert.match(row, /full run times/);
+  assert.doesNotMatch(reference, /all rounding waste/);
+});
+
+test('github-actions-merge-run-time', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /run time of the merged job in each past run/);
+  assert.match(reference, /provider run and job records, or from the supplied operations export/);
+  assert.match(reference, /repository, workflow, run ID and attempt/);
+  assert.match(reference, /repository, head commit and event/);
+  assert.match(reference, /run times of the jobs on the same runner SKU/);
+  assert.match(reference, /median of this sum with its spread/);
+  assert.match(reference, /count or the share of runs where the sum bills one more minute/);
+});
+
+test('github-actions-merge-unmeasured', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /neither source, name the records that you need\. Leave the saving of the merge unmeasured/);
+});
+
+test('github-actions-merge-size', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /near one minute, merge no more jobs than the saving needs/);
+});
+
+test('github-actions-merge-required-checks', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /Keep the set of checks that block a merge/);
+  assert.match(reference, /state each change to that set and ask the user to accept it/);
+});
+
+test('github-actions-merge-estimate-not-saving', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /Never give the estimate of a finding as the saving of a plan that differs from the modelled merge/);
+});
