@@ -223,3 +223,62 @@ test('github-actions-affected-check-gate', () => {
   assert.match(reference, /merge_group/);
   assert.match(reference, /incomplete diff/);
 });
+
+test('github-actions-rounding-estimate', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  const row = reference.split('\n').find((line) => line.startsWith('| `github_actions_short_job_rounding` |'));
+  assert.match(row, /Only the billed minutes that a modelled merge removes/);
+  assert.match(row, /merges short jobs of one run/);
+  assert.match(row, /same commit, event, runner SKU and runner labels/);
+  assert.match(row, /full run times/);
+  assert.doesNotMatch(reference, /all rounding waste/);
+});
+
+test('github-actions-merge-run-time', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /run time of the merged job in each past run/);
+  assert.match(reference, /provider run and job records, or from the supplied operations export/);
+  assert.match(reference, /Group the jobs by repository, workflow, run ID and attempt/);
+  assert.match(reference, /repository, head commit and event/);
+  assert.match(reference, /pair each attempt once/);
+  assert.match(reference, /run times of the jobs on the same runner SKU and runner labels\. Include any setup/);
+  assert.match(reference, /median of this sum with its spread/);
+  assert.match(reference, /count or the share of runs where the sum bills one more minute/);
+  assert.match(reference, /In each run, round each job run time/);
+  assert.match(reference, /Never price the merge from the median/);
+  assert.match(reference, /one more minute, or more,/);
+  assert.match(reference, /Subtract the minutes that the merge adds/);
+  assert.match(reference, /partial rerun repeats the whole merged job/);
+  assert.match(reference, /a run is one attempt of one run ID/);
+  assert.match(reference, /treat each paired set of attempts as one run/);
+  assert.match(reference, /use the longest measured run time of that job, and say so/);
+  assert.match(reference, /a copy of each job that did not rerun/);
+  assert.match(reference, /A copy starts before its attempt starts/);
+  assert.match(reference, /For a copied job, use the run time of the copy/);
+  assert.match(reference, /Leave out each run in which none of those jobs ran/);
+  assert.match(reference, /An attempt with no partner is a run of its own/);
+  assert.match(reference, /Use only the jobs that ran in that run/);
+  assert.match(reference, /Price only the minutes that remain after this subtraction/);
+});
+
+test('github-actions-merge-unmeasured', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /neither source, name the records that you need\. Leave the saving of the merge unmeasured/);
+});
+
+test('github-actions-merge-size', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /near one minute or another whole-minute boundary, merge no more jobs than the saving needs/);
+});
+
+test('github-actions-merge-required-checks', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /Keep the set of checks that block a merge/);
+  assert.match(reference, /state each change to that set and ask the user to accept it/);
+});
+
+test('github-actions-merge-estimate-not-saving', () => {
+  const reference = read('plugin/skills/cxm-github-actions.md');
+  assert.match(reference, /Never give the estimate of a finding as the saving of a plan that differs from the modelled merge/);
+  assert.match(reference, /does not state which jobs the model merges, treat your plan as different/);
+});

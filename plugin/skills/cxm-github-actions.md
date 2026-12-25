@@ -14,11 +14,30 @@ All three detectors use the workflow ARN `github://<org>/<repository>/workflows/
 
 | Detector | What it flags | What the estimate counts |
 | --- | --- | --- |
-| `github_actions_short_job_rounding` | Workflows where rounding accounts for a large share of billed minutes. | The price of all rounding waste in the workflow. Size a specific merge separately. |
+| `github_actions_short_job_rounding` | Workflows where rounding accounts for a large share of billed minutes. | Only the billed minutes that a modelled merge removes. The model merges short jobs of one run, or moves the one short job of a workflow into a job of another workflow on the same commit, event, runner SKU and runner labels. It adds the full run times of the jobs. |
 | `github_actions_x64_runner` | Workflows with billed Linux x64 minutes that could cost less on Linux ARM. | The billed x64 minutes times the difference between the x64 and ARM rates. Check ARM compatibility and expected runtime. |
 | `github_actions_matrix_job_merge` | Compatible matrix jobs that could share setup and run as one job. | The estimated reduction in billed minutes from shared setup and one final round-up, priced after adjustments for overlapping rounding and x64 findings. |
 
-For a specific merge, use measured durations for the jobs on the same runner SKU. Round each duration up to a whole minute and add the results. Subtract the combined duration rounded up once. Include any setup that still runs in the combined job. The combined duration can also cross a minute boundary. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes the merge removes at the applicable SKU rate.
+## Prove each job merge
+
+For each merge that you propose, compute the run time of the merged job in each past run. `github_workflow_costs` holds no job run time. Read the job start and end from the provider run and job records, or from the supplied operations export.
+
+1. Group the jobs by repository, workflow, run ID and attempt. In this section, a run is one attempt of one run ID.
+2. The job records of a partial rerun also list a copy of each job that did not rerun. A copy starts before its attempt starts. A copied job did not run in that attempt.
+3. For a merge across workflows, pair the runs by repository, head commit and event. For the runs that share that key, pair each attempt once, in start order. Then treat each paired set of attempts as one run. An attempt with no partner is a run of its own.
+4. The merged job runs all the replaced jobs. A partial rerun repeats the whole merged job when the rerun includes one of those jobs. Leave out each run in which none of those jobs ran.
+5. In each run, take a run time for each of those jobs. For a copied job, use the run time of the copy. If the records give no run time of a job for the run, use the longest measured run time of that job, and say so.
+6. In each run, add the run times of the jobs on the same runner SKU and runner labels. Include any setup that still runs in the merged job. This sum is the merged run time.
+7. Give the median of this sum with its spread.
+8. Give the count or the share of runs where the sum bills one more minute, or more, than your plan claims.
+
+If you can read neither source, name the records that you need. Leave the saving of the merge unmeasured.
+
+To find the minutes that a merge removes, do this. In each run, round each job run time up to a whole minute and add the results. Use only the jobs that ran in that run. Subtract the merged run time of that run rounded up once. A result below zero shows minutes that the merge adds. Add the results above zero over all runs. Subtract the minutes that the merge adds. Never price the merge from the median. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes that remain after this subtraction, at the applicable SKU rate.
+
+If the merged job runs near one minute or another whole-minute boundary, merge no more jobs than the saving needs.
+
+Never give the estimate of a finding as the saving of a plan that differs from the modelled merge. If the evidence does not state which jobs the model merges, treat your plan as different. Give the saving of your plan only from your measured runs. Give the estimate separately, as the figure of the finding.
 
 ## Diagnose duplicate and superseded runs
 
@@ -53,6 +72,8 @@ State the source and count of the activity unit. If you cannot verify the count 
 ## Preserve required checks during rollout
 
 Keep the old required check active while the replacement runs. Verify that the replacement covers the same events and still runs its guards when an earlier check fails. Verify that the new check passes and the ruleset accepts it before retiring the old check. Removing a check while the ruleset still requires it blocks pull requests.
+
+Keep the set of checks that block a merge. A job merge can add, rename or remove a check. If your plan changes that set, state each change to that set and ask the user to accept it.
 
 ## Select affected checks
 
