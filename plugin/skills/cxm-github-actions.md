@@ -25,7 +25,7 @@ For each merge that you propose, compute the run time of the merged job in each 
 1. Group the jobs by repository, workflow, run ID and attempt. In this section, a run is one attempt of one run ID.
 2. The job records of a partial rerun also list a copy of each job that did not rerun. A copy starts before its attempt starts. A copied job did not run in that attempt.
 3. For a merge across workflows, pair the runs by repository, head commit and event. For the runs that share that key, pair each attempt once, in start order. Then treat each paired set of attempts as one run. An attempt with no partner is a run of its own.
-4. The merged job runs all the jobs that it replaces. A partial rerun repeats the whole merged job when it reruns one of those jobs. Leave out each run in which none of those jobs ran.
+4. The merged job runs all the replaced jobs. A partial rerun repeats the whole merged job when the rerun includes one of those jobs. Leave out each run in which none of those jobs ran.
 5. In each run, take a run time for each of those jobs. For a copied job, use the run time of the copy. If the records give no run time of a job for the run, use the longest measured run time of that job, and say so.
 6. In each run, add the run times of the jobs on the same runner SKU and runner labels. Include any setup that still runs in the merged job. This sum is the merged run time.
 7. Give the median of this sum with its spread.
@@ -33,7 +33,7 @@ For each merge that you propose, compute the run time of the merged job in each 
 
 If you can read neither source, name the records that you need. Leave the saving of the merge unmeasured.
 
-To find the minutes that a merge removes, do this. In each run, round each job run time up to a whole minute and add the results. Use only the jobs that ran in that run. Subtract the merged run time of that run rounded up once. A result below zero shows minutes that the merge adds. Add the results above zero over all runs. Subtract the minutes that the merge adds, which the results below zero show. Never price the merge from the median. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes that remain after this subtraction, at the applicable SKU rate.
+To find the minutes that a merge removes, do this. In each run, round each job run time up to a whole minute and add the results. Use only the jobs that ran in that run. Subtract the merged run time of that run rounded up once. A result below zero shows minutes that the merge adds. Add the results above zero over all runs. Subtract the minutes that the merge adds. Never price the merge from the median. Two 20-second jobs bill two minutes separately and one minute together. Two 36-second jobs also bill two minutes separately, but still bill two minutes together. Price only the minutes that remain after this subtraction, at the applicable SKU rate.
 
 If the merged job runs near one minute or another whole-minute boundary, merge no more jobs than the saving needs.
 
