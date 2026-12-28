@@ -920,6 +920,61 @@
     ],
     "segments": []
   },
+  "github_workflow_jobs": {
+    "measures": [
+      {
+        "name": "job_count",
+        "type": "number"
+      },
+      {
+        "name": "billable_minutes",
+        "type": "number"
+      },
+      {
+        "name": "rounding_minutes",
+        "type": "number"
+      },
+      {
+        "name": "jobs_over_one_minute",
+        "type": "number"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "org",
+        "type": "string"
+      },
+      {
+        "name": "repository_name",
+        "type": "string"
+      },
+      {
+        "name": "workflow_path",
+        "type": "string"
+      },
+      {
+        "name": "base_job_name",
+        "type": "string"
+      },
+      {
+        "name": "sku",
+        "type": "string"
+      },
+      {
+        "name": "event",
+        "type": "string"
+      },
+      {
+        "name": "run_seconds_median",
+        "type": "number"
+      },
+      {
+        "name": "run_seconds_p95",
+        "type": "number"
+      }
+    ],
+    "segments": []
+  },
   "inventory_crawl_manifest": {
     "measures": [
       {
