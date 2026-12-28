@@ -117,7 +117,40 @@ test('the source map keeps its rows and its units of one account and region', ()
   assert.ok(row('Runs per month').includes('--created') && row('Runs per month').includes('A count of 1000 is a floor'));
   assert.ok(!measurement.includes('raise the limit'));
   for (const text of ['gh run list', 'whatever its event', 'github_workflow_costs', 'operator action']) assert.ok(row('CI runs per month').includes(text), text);
-  for (const text of ['`github_workflow_costs.billable_minutes`', '`timeout-minutes`']) assert.ok(row('CI minutes per run').includes(text), text);
+  const [, , minutes, ...otherCells] = row('CI minutes per run').split('|').map((cell) => cell.trim());
+  assert.notEqual(minutes, 'none');
+  for (const text of [
+    '`github_workflow_jobs.billable_minutes` ÷ `github_workflow_jobs.job_count` is the billed minutes of one job in one run',
+    'for one `org`, one `repository_name`, one `workflow_path`, one `base_job_name` and one `sku`',
+    'All entries of one matrix job share one `base_job_name`',
+    'The quotient is then for one entry, and each entry that a run starts counts',
+    'The quotient is an average of all the entries: one entry can use more or fewer minutes',
+    '`github_workflow_jobs.run_seconds_median` and `github_workflow_jobs.run_seconds_p95` are the run time of one job in seconds',
+    'They do not add: select all the other dimensions with them',
+    'completed in the 30 days before the last nightly build',
+    'The jobs of one day are read on the next day',
+    'The window is fixed: the read takes no start date and no end date, an exception to the date rule of step 4 of `SKILL.md`',
+    'The dataset gives no build date: write the date of the read in `ref`',
+    'The figures are per job',
+    'The count of runs comes from the row "CI runs per month"',
+    'Use only rows with a set `sku`, in a repository that is not public',
+    'can hold jobs that GitHub does not bill',
+    'Go to the B cell when the session has no dataset `github_workflow_jobs`, no row passes, or the earliest commit of the change is more than 30 days before the read',
+    'Do not write `unmeasured` for one of these reasons alone',
+    'In each other case the grade is A: the state-of-today rule of step 4 does not apply',
+  ]) assert.ok(minutes.includes(text), text);
+  assert.deepEqual(otherCells, [
+    '`github_workflow_costs.billable_minutes` ÷ the runs of the same window ("CI runs per month"), per workflow and SKU.',
+    '`timeout-minutes` at `file:line@sha`, as a ceiling.',
+    'Basis, low value, high value.',
+    '',
+  ]);
+  const jobs = JSON.parse(readFileSync(new URL('./fixtures/cxm-schema.json', import.meta.url), 'utf8')).github_workflow_jobs;
+  const typed = (list) => list?.map((field) => `${field.name}:${field.type}`);
+  assert.deepEqual(typed(jobs?.measures), ['job_count:number', 'billable_minutes:number', 'rounding_minutes:number', 'jobs_over_one_minute:number']);
+  assert.deepEqual(typed(jobs.dimensions), ['org:string', 'repository_name:string', 'workflow_path:string', 'base_job_name:string', 'sku:string',
+    'event:string', 'run_seconds_median:number', 'run_seconds_p95:number']);
+  assert.deepEqual(jobs.segments, []);
   assert.ok(row('Requests per month').includes('`lambda_functions.sum_request_count`'));
   assert.ok(row('Requests per month').includes('not per route'));
   for (const name of ['Runs per month', 'CI runs per month']) assert.ok(row(name).includes('step 4 of `SKILL.md`'), name);
@@ -128,7 +161,7 @@ test('the skill folder holds the method and the maps, and nothing of version 1',
   assert.deepEqual(readdirSync(skillDir).sort(), ['SKILL.md', 'measurement.md']);
   const lines = (text) => text.trim().split('\n').length;
   assert.ok(lines(skillOnly) <= 172, 'SKILL.md has more than 172 lines');
-  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 43008, 'the two files have more than 43,008 bytes');
+  assert.ok(Buffer.byteLength(skillOnly) + Buffer.byteLength(measurement) <= 45056, 'the two files have more than 45,056 bytes');
   assert.ok(lines(section(skillOnly, '## Price a resource')) <= 30, 'Price a resource has more than 30 lines');
   assert.ok(lines(section(measurement, '## Money rules')) <= 30, 'Money rules has more than 30 lines');
   for (const gone of ['../plugin/src/lib/cost-result.js', './cost-result.test.js', './fixtures/cost-result']) {
