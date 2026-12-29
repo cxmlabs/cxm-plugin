@@ -56,3 +56,19 @@ test('the extractor reads array order and dimension filters', () => {
   writeFileSync(file, `cxm analytics query '{"order":[["a.x","desc"]],"filters":[{"dimension":"b.y","operator":"set"}]}'\n`);
   assert.deepEqual(skillMembers([file]).map((m) => m.name).sort(), ['a.x', 'b.y']);
 });
+
+test('the snapshot holds the members that the schema published after the last refresh', () => {
+  const has = (dataset, place, name, type) => schema[dataset][place].some((f) => f.name === name && f.type === type);
+  assert.ok(has('assets', 'measures', 'max_last_seen_at', 'number'));
+  assert.ok(has('inventory_crawl_manifest', 'dimensions', 'last_success_sync_time', 'time'));
+  assert.ok(has('reservation_sizing_view', 'dimensions', 'buy_cache_engine', 'string'));
+  assert.ok(has('reservation_sizing_view', 'dimensions', 'current_covered_normalized_units', 'number'));
+});
+
+test('the snapshot holds only names and types', () => {
+  for (const [dataset, cube] of Object.entries(schema)) {
+    assert.deepEqual(Object.keys(cube), ['measures', 'dimensions', 'segments'], dataset);
+    for (const field of [...cube.measures, ...cube.dimensions]) assert.deepEqual(Object.keys(field), ['name', 'type'], `${dataset}.${field.name}`);
+    for (const segment of cube.segments) assert.equal(typeof segment, 'string', dataset);
+  }
+});
