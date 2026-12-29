@@ -8,6 +8,10 @@
       {
         "name": "sum_current_unblended_cost",
         "type": "number"
+      },
+      {
+        "name": "max_last_seen_at",
+        "type": "number"
       }
     ],
     "dimensions": [
@@ -1000,6 +1004,10 @@
         "type": "time"
       },
       {
+        "name": "last_success_sync_time",
+        "type": "time"
+      },
+      {
         "name": "cron_schedule",
         "type": "string"
       }
@@ -1634,7 +1642,15 @@
         "type": "string"
       },
       {
+        "name": "buy_cache_engine",
+        "type": "string"
+      },
+      {
         "name": "buy_normalization_size_factor",
+        "type": "number"
+      },
+      {
+        "name": "current_covered_normalized_units",
         "type": "number"
       },
       {
